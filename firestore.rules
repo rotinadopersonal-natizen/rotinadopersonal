@@ -30,6 +30,13 @@ service cloud.firestore {
     match /acessos/{uid} {
       allow get: if request.auth != null && request.auth.uid == uid;
       allow read, write: if isAdmin();
+      // Teste grátis: conta nova cria o próprio acesso de até 15 dias (só uma vez)
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(["status", "validoAte", "auto", "criadoEm"])
+        && request.resource.data.status == "liberado"
+        && request.resource.data.auto == true
+        && request.resource.data.validoAte is timestamp
+        && request.resource.data.validoAte <= request.time + duration.value(16, "d");
       allow create: if request.auth != null && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(["status", "validoAte", "convite", "criadoEm"])
         && request.resource.data.status == "liberado"
