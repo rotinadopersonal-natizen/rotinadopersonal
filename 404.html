@@ -98,7 +98,7 @@ a{color:#D4AF5A}
   function monta(d){ if(!d) return naoAchou(); document.title=(d.nome||"Personal Trainer")+" · Personal Trainer"; (MODELOS[d.modelo]||modelo01)(d); }
 
   var q=new URLSearchParams(location.search);
-  if(q.get("prev")==="1"){ var d=null; try{ d=JSON.parse(localStorage.getItem("rp_mp_prev")||"null"); }catch(e){} return monta(d); }
+  if(q.get("prev")==="1"){ var d=null; try{ d=JSON.parse(localStorage.getItem("rp_mp_prev")||"null"); }catch(e){} if(d&&+q.get("m")) d.modelo=+q.get("m"); return monta(d); }
   var slug=decodeURIComponent(location.pathname).replace(/^\/+|\/+$/g,"").toLowerCase();
   if(!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)||slug.length<3||slug.length>40) return naoAchou();
   try{ firebase.initializeApp(window.RP_FIREBASE);
