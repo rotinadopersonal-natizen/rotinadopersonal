@@ -1,0 +1,39 @@
+/* Modelo 07 · Ciano Neon */
+MP.M[7]=function(d){ var e=MP.esc, A="#22E3E3", wa=MP.waLink(d,MP.oi), nome=e(d.nome);
+  MP.fonte("https://fonts.googleapis.com/css2?family=Russo+One&family=Kaushan+Script&family=DM+Sans:wght@400;500;700&display=swap");
+  MP.css("m07css","body,html{background:#03161A!important;color:#E6FAFA}.m7{font-family:'DM Sans',sans-serif}.m7 .ru{font-family:'Russo One',sans-serif;font-weight:400}.m7 .ks{font-family:'Kaushan Script',cursive;font-weight:400}"
+    +"@keyframes m7luz{0%,100%{box-shadow:0 0 10px rgba(34,227,227,.5)}50%{box-shadow:0 0 24px rgba(34,227,227,.95)}}@keyframes m7corre{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}"
+    +".m7 .luz{animation:m7luz 2.4s ease-in-out infinite}.m7 .corre{animation:m7corre 3s linear infinite}"
+    +".m7 .pil{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:999px;border:1.5px solid "+A+";background:rgba(34,227,227,.06);font-size:14px;font-weight:700}"
+    +".m7 .bt7{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;height:54px;border-radius:999px;background:"+A+";color:#03161A;font-weight:700;font-size:16px;text-decoration:none}"
+    +".m7 .dps{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 22px 8px;scrollbar-width:none}.m7 .dps::-webkit-scrollbar{display:none}"
+    +"@media (prefers-reduced-motion:reduce){.m7 .luz,.m7 .corre{animation:none}}");
+  var sv=MP.svs(d), pl=d.planos||[], dp=MP.deps(d), ok='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="'+A+'" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>';
+  var h='<div class="pg m7">';
+  /* CAPA */
+  h+='<section style="position:relative;height:800px;overflow:hidden;background:radial-gradient(90% 60% at 50% 40%,#0B4A52 0%,#052226 55%,#03161A 100%)">'
+    +'<div class="ru" style="position:absolute;left:50%;top:22px;margin-left:-24px;width:48px;height:48px;border-radius:12px;border:2px solid '+A+';display:flex;align-items:center;justify-content:center;font-size:24px;color:'+A+';z-index:3;background:#03161A">'+e(MP.letra(d.nome))+'</div>'
+    +'<div style="position:absolute;left:50%;top:110px;width:330px;height:330px;margin-left:-165px;transform:rotate(45deg);border:2px solid rgba(34,227,227,.35)"></div>'
+    +(d.foto?'<div class="luz" style="position:absolute;left:50%;top:118px;width:240px;height:320px;margin-left:-120px;border-radius:120px 120px 22px 22px;overflow:hidden;border:2px solid '+A+'"><img src="'+d.foto+'" alt="'+nome+'" style="width:100%;height:100%;object-fit:cover;object-position:50% 20%;filter:brightness(1.1)"></div>':'<div class="ru" style="position:absolute;left:0;right:0;top:170px;text-align:center;font-size:190px;line-height:1;color:rgba(34,227,227,.18)">'+e(MP.letra(d.nome))+'</div>')
+    +'<div style="position:absolute;left:0;right:0;top:340px;bottom:0;background:linear-gradient(180deg,rgba(3,22,26,0),rgba(3,22,26,.85) 45%,#03161A)"></div>'
+    +'<div class="ru" style="position:absolute;left:0;right:0;top:420px;text-align:center;font-size:66px;line-height:.92;color:transparent;-webkit-text-stroke:1.5px rgba(34,227,227,.8)">PERSONAL</div>'
+    +'<div class="ru" style="position:absolute;left:0;right:0;top:478px;text-align:center;font-size:66px;line-height:.92;color:'+A+';text-shadow:0 0 22px rgba(34,227,227,.7)">TRAINER</div>'
+    +'<div style="position:absolute;left:22px;right:22px;bottom:28px;text-align:center"><div style="font-size:13px;letter-spacing:2px;color:#9FD5D5;text-transform:uppercase">'+nome+' · CREF '+e(d.cref)+'</div>'
+    +'<div style="display:flex;justify-content:center;gap:6px;margin:12px 0 16px;flex-wrap:wrap">'+(sv.length?(d.serv||[]).filter(function(s){ return MP.SV[s]; }).map(function(s){ return '<span style="padding:6px 12px;border-radius:999px;border:1px solid '+A+';font-size:12px;color:'+A+'">'+e(s)+'</span>'; }).join(""):(d.cidade?'<span style="padding:6px 12px;border-radius:999px;border:1px solid '+A+';font-size:12px;color:'+A+'">'+e(d.cidade)+'</span>':''))+'</div>'
+    +'<a class="luz bt7" href="'+wa+'" target="_blank" rel="noopener"><span class="corre" style="position:absolute;left:0;top:0;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent)"></span>Quero treinar com você</a></div></section>';
+  /* SOBRE */
+  if(d.sobre||sv.length){ h+='<section style="position:relative;padding:46px 22px 30px">';
+    if(d.sobre) h+=(d.foto?'<img class="luz" src="'+d.foto+'" alt="" style="float:right;margin:0 0 10px 14px;width:112px;height:112px;border-radius:50%;object-fit:cover;object-position:50% 20%;border:2px solid '+A+'">':'')
+      +'<h2 class="ks" style="margin:0;font-size:44px;color:'+A+'">Sobre mim</h2><p style="margin:10px 0 0;font-size:14px;line-height:1.6;color:#BFE3E3;white-space:pre-line">'+e(d.sobre)+'</p><div style="clear:both"></div>';
+    if(sv.length) h+='<h2 class="ru" style="margin:'+(d.sobre?'30px':'0')+' 0 14px;font-size:26px">Como eu <span style="color:'+A+'">atendo</span></h2><div style="display:flex;flex-direction:column;gap:10px">'+sv.map(function(x){ return '<div class="pil">'+ok+'<div>'+x.nome+'<div style="font-size:12px;font-weight:500;color:#9FD5D5;margin-top:1px">'+x.txt+'</div></div></div>'; }).join("")+'</div>';
+    h+='</section>'; }
+  /* PLANOS */
+  if(pl.length) h+='<section style="padding:30px 22px"><h2 class="ks" style="margin:0 0 14px;font-size:40px;color:'+A+';text-align:center">Planos</h2><div style="display:flex;flex-direction:column;gap:10px">'+pl.map(function(x){ return '<a href="'+MP.waLink(d,"Olá! Tenho interesse no plano "+x.nome+".")+'" target="_blank" rel="noopener" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:18px;border-radius:18px;border:1.5px solid rgba(34,227,227,.6);background:#052226;color:#E6FAFA;text-decoration:none"><span class="ru" style="font-size:18px">'+e(x.nome)+'</span>'+(x.preco?'<span class="ru" style="font-size:22px;color:'+A+';white-space:nowrap">'+e(x.preco)+'</span>':'')+'</a>'; }).join("")+'</div><p style="margin:10px 0 0;text-align:center;font-size:12.5px;color:#6FA3A3">Toque no plano para falar no WhatsApp.</p></section>';
+  /* DEPOIMENTOS */
+  if(dp.length) h+='<section style="padding:30px 0"><h2 class="ru" style="margin:0 22px 14px;font-size:28px">O que dizem os <span style="color:'+A+'">alunos</span></h2><div class="dps">'+dp.map(function(x){ return '<div style="flex:0 0 '+(dp.length>1?'270px':'100%')+';scroll-snap-align:center;padding:18px;border-radius:18px;border:1.5px solid rgba(34,227,227,.6);background:#052226;box-sizing:border-box"><p style="margin:0 0 12px;font-size:14px;line-height:1.5">"'+e(x.texto)+'"</p><div style="font-weight:700;font-size:13px">'+e(x.nome||"Aluno")+'</div><div style="color:'+A+';font-size:13px">★★★★★</div></div>'; }).join("")+'</div>'+(dp.length>1?'<p style="margin:6px 22px 0;font-size:12px;color:#6FA3A3">Arraste para o lado →</p>':'')+'</section>';
+  /* FINAL */
+  h+='<section style="margin:10px 22px 0;padding:28px 20px;border-radius:24px;text-align:center;border:2px solid '+A+';background:radial-gradient(120% 120% at 50% 0%,#0B4A52,#03161A 70%)"><h2 class="ru" style="margin:0;font-size:30px;line-height:1.05">Vamos começar<br><span style="color:'+A+'">o seu treino?</span></h2>'
+    +'<a href="'+wa+'" target="_blank" rel="noopener" class="bt" style="margin-top:18px;border-radius:999px;background:#25D366;color:#06180C;font-weight:700;font-size:16px">'+MP.WA+'Chamar no WhatsApp</a></section>';
+  h+='<footer style="padding:26px 22px 110px;text-align:center;font-size:12px;color:#6FA3A3;line-height:1.7">'+nome+' · CREF '+e(d.cref)+'<br>'+MP.rodape("#6FA3A3")+'</footer>'+MP.waFlut()+'</div>';
+  MP.app.innerHTML=h;
+};
