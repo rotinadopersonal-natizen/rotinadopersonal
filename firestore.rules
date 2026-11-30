@@ -118,6 +118,23 @@ service cloud.firestore {
         && request.resource.data.ini is int;
       allow delete: if request.auth != null && resource.data.prof == request.auth.uid;
     }
+    // Minha Página (rotinadopersonal.com.br/final-do-link): qualquer um lê; um documento por link; só o dono grava (teste: só o ADM)
+    function linkOk(slug) {
+      return slug.matches("^[a-z0-9]+(-[a-z0-9]+)*$") && slug.size() >= 3 && slug.size() <= 40
+        && !(slug in ["admin", "adm", "conheca", "termos", "treino", "casa", "index", "apresentacao", "videos", "p", "404", "sw", "config", "manifest", "app", "login", "site", "www", "api", "elite", "teste", "pagina", "paginas"]);
+    }
+    function paginaOk() {
+      return request.resource.data.dono == request.auth.uid
+        && request.resource.data.foto is string && request.resource.data.foto.size() < 900000
+        && request.resource.data.nome is string && request.resource.data.nome.size() <= 80
+        && request.resource.data.sobre is string && request.resource.data.sobre.size() <= 300;
+    }
+    match /paginas/{slug} {
+      allow get: if true;
+      allow create: if request.auth != null && isAdmin() && linkOk(slug) && paginaOk();
+      allow update: if request.auth != null && isAdmin() && resource.data.dono == request.auth.uid && paginaOk();
+      allow delete: if request.auth != null && resource.data.dono == request.auth.uid;
+    }
     // Finanças da Casa (casa.html): só o dono e os e-mails que ele liberar (confirmados)
     function membroCasa(casaId) {
       return request.auth != null
