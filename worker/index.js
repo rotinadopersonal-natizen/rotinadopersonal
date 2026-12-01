@@ -1,6 +1,37 @@
-// Robô do WhatsApp da Rotina do Personal (versão de teste)
+// Robô do WhatsApp da Rotina do Personal
+// Acesso ao Firebase (Firestore) pela chave de serviço guardada no GitHub/Cloudflare (FIREBASE_SERVICE_ACCOUNT)
+const b64url = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const b64urlStr = (s) => b64url(new TextEncoder().encode(s));
+
+async function googleToken(env) {
+  const sa = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT);
+  const now = Math.floor(Date.now() / 1000);
+  const head = b64urlStr(JSON.stringify({ alg: "RS256", typ: "JWT" }));
+  const body = b64urlStr(JSON.stringify({ iss: sa.client_email, scope: "https://www.googleapis.com/auth/datastore", aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600 }));
+  const pem = sa.private_key.replace(/-----[^-]+-----/g, "").replace(/\s+/g, "");
+  const der = Uint8Array.from(atob(pem), (c) => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey("pkcs8", der, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(head + "." + body));
+  const jwt = head + "." + body + "." + b64url(sig);
+  const r = await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: "grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&assertion=" + jwt });
+  const j = await r.json();
+  if (!j.access_token) throw new Error("token: " + JSON.stringify(j).slice(0, 200));
+  return { token: j.access_token, project: sa.project_id };
+}
+
+const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json" } });
+
 export default {
   async fetch(req, env) {
-    return new Response(JSON.stringify({ ok: true, robo: "rotina-whatsapp", versao: "teste-1" }), { headers: { "content-type": "application/json" } });
+    const url = new URL(req.url);
+    if (url.pathname === "/teste-firebase") {
+      try {
+        const { token, project } = await googleToken(env);
+        const r = await fetch(`https://firestore.googleapis.com/v1/projects/${project}/databases/(default)/documents:listCollectionIds`, { method: "POST", headers: { authorization: "Bearer " + token, "content-type": "application/json" }, body: "{}" });
+        const j = await r.json();
+        return json({ ok: r.ok, projeto: project, colecoes: (j.collectionIds || []).length, erro: r.ok ? undefined : (j.error && j.error.status) });
+      } catch (e) { return json({ ok: false, erro: String(e.message || e).slice(0, 200) }, 500); }
+    }
+    return json({ ok: true, robo: "rotina-whatsapp", versao: "teste-2" });
   }
 };
