@@ -45,7 +45,7 @@ export default {
           const pj = await (await fetch(G + w + "/phone_numbers?fields=id,display_phone_number,verified_name", { headers: { authorization: "Bearer " + tk } })).json();
           contas.push({ conta: w, numeros: pj.data || [], erro: pj.error && pj.error.message });
         }
-        return json({ ok: !!dd.is_valid, validade: dd.expires_at === 0 ? "nunca vence" : dd.expires_at, permissoes: dd.scopes, contas, erro: d.error && d.error.message });
+        return json({ ok: !!dd.is_valid, validade: dd.expires_at === 0 ? "nunca vence" : dd.expires_at, permissoes: dd.scopes, escopos: dd.granular_scopes, app: dd.application, contas, erro: d.error && d.error.message });
       } catch (e) { return json({ ok: false, erro: String(e.message || e).slice(0, 200) }, 500); }
     }
     return json({ ok: true, robo: "rotina-whatsapp", versao: "teste-3" });
