@@ -32,6 +32,22 @@ export default {
         return json({ ok: r.ok, projeto: project, colecoes: (j.collectionIds || []).length, erro: r.ok ? undefined : (j.error && j.error.status) });
       } catch (e) { return json({ ok: false, erro: String(e.message || e).slice(0, 200) }, 500); }
     }
-    return json({ ok: true, robo: "rotina-whatsapp", versao: "teste-2" });
+    if (url.pathname === "/teste-whatsapp") {
+      try {
+        const G = "https://graph.facebook.com/v24.0/";
+        const tk = env.WHATSAPP_TOKEN;
+        if (!tk) return json({ ok: false, erro: "sem WHATSAPP_TOKEN" }, 500);
+        const d = await (await fetch(G + "debug_token?input_token=" + tk + "&access_token=" + tk)).json();
+        const dd = d.data || {};
+        const wabas = [...new Set((dd.granular_scopes || []).flatMap((g) => g.target_ids || []))];
+        const contas = [];
+        for (const w of wabas) {
+          const pj = await (await fetch(G + w + "/phone_numbers?fields=id,display_phone_number,verified_name", { headers: { authorization: "Bearer " + tk } })).json();
+          contas.push({ conta: w, numeros: pj.data || [], erro: pj.error && pj.error.message });
+        }
+        return json({ ok: !!dd.is_valid, validade: dd.expires_at === 0 ? "nunca vence" : dd.expires_at, permissoes: dd.scopes, contas, erro: d.error && d.error.message });
+      } catch (e) { return json({ ok: false, erro: String(e.message || e).slice(0, 200) }, 500); }
+    }
+    return json({ ok: true, robo: "rotina-whatsapp", versao: "teste-3" });
   }
 };

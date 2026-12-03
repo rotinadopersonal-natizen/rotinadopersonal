@@ -27,5 +27,7 @@ jobs:
           workingDirectory: worker
           secrets: |
             FIREBASE_SERVICE_ACCOUNT
+            WHATSAPP_TOKEN
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          WHATSAPP_TOKEN: ${{ secrets.WHATSAPP_TOKEN }}
