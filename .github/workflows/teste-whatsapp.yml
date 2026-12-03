@@ -1,0 +1,19 @@
+name: Teste WhatsApp (manda Hello world)
+on:
+  workflow_dispatch:
+    inputs:
+      para:
+        description: "Numero com DDI e DDD, so digitos (ex.: 5531999999999)"
+        required: true
+jobs:
+  enviar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enviar Hello world pelo numero de teste
+        env:
+          TK: ${{ secrets.WHATSAPP_TOKEN }}
+          PARA: ${{ inputs.para }}
+        run: |
+          curl -s -X POST "https://graph.facebook.com/v24.0/1734868366373672/messages" \
+            -H "Authorization: Bearer $TK" -H "Content-Type: application/json" \
+            --data "{\"messaging_product\":\"whatsapp\",\"to\":\"$PARA\",\"type\":\"template\",\"template\":{\"name\":\"hello_world\",\"language\":{\"code\":\"en_US\"}}}"

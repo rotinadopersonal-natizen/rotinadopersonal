@@ -2,3 +2,6 @@ name = "rotina-whatsapp"
 main = "index.js"
 compatibility_date = "2026-11-01"
 workers_dev = true
+
+[vars]
+WHATSAPP_PHONE_ID = "1734868366373672"
