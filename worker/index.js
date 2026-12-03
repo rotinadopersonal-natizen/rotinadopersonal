@@ -40,12 +40,18 @@ export default {
         const d = await (await fetch(G + "debug_token?input_token=" + tk + "&access_token=" + tk)).json();
         const dd = d.data || {};
         const wabas = [...new Set((dd.granular_scopes || []).flatMap((g) => g.target_ids || []))];
+        const tentativas = {};
+        for (const c of ["me?fields=id,name", "1462830866036916/owned_whatsapp_business_accounts", "1462830866036916/client_whatsapp_business_accounts"]) {
+          const tj = await (await fetch(G + c, { headers: { authorization: "Bearer " + tk } })).json();
+          tentativas[c.split("?")[0]] = tj.error ? "erro: " + tj.error.message : tj;
+          for (const x of (tj.data || [])) if (x.id && c.includes("whatsapp")) wabas.push(x.id);
+        }
         const contas = [];
         for (const w of wabas) {
           const pj = await (await fetch(G + w + "/phone_numbers?fields=id,display_phone_number,verified_name", { headers: { authorization: "Bearer " + tk } })).json();
           contas.push({ conta: w, numeros: pj.data || [], erro: pj.error && pj.error.message });
         }
-        return json({ ok: !!dd.is_valid, validade: dd.expires_at === 0 ? "nunca vence" : dd.expires_at, permissoes: dd.scopes, escopos: dd.granular_scopes, app: dd.application, contas, erro: d.error && d.error.message });
+        return json({ ok: !!dd.is_valid, validade: dd.expires_at === 0 ? "nunca vence" : dd.expires_at, permissoes: dd.scopes, app: dd.application, tentativas, contas, erro: d.error && d.error.message });
       } catch (e) { return json({ ok: false, erro: String(e.message || e).slice(0, 200) }, 500); }
     }
     return json({ ok: true, robo: "rotina-whatsapp", versao: "teste-3" });
