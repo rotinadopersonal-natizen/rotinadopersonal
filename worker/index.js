@@ -32,6 +32,23 @@ export default {
         return json({ ok: r.ok, projeto: project, colecoes: (j.collectionIds || []).length, erro: r.ok ? undefined : (j.error && j.error.status) });
       } catch (e) { return json({ ok: false, erro: String(e.message || e).slice(0, 200) }, 500); }
     }
+    if (url.pathname === "/webhook") {
+      if (req.method === "GET") {
+        if (url.searchParams.get("hub.verify_token") === env.WEBHOOK_VERIFY) return new Response(url.searchParams.get("hub.challenge") || "");
+        return new Response("nao", { status: 403 });
+      }
+      try {
+        const b = await req.json();
+        if (b.object !== "whatsapp_business_account") return new Response("ok");
+        const st = (b.entry || []).flatMap((e) => (e.changes || []).flatMap((c) => (c.value && c.value.statuses) || []));
+        if (st.length) {
+          const resumo = st.map((x) => ({ status: x.status, para: String(x.recipient_id || "").slice(-4), quando: x.timestamp, erro: x.errors && x.errors.map((e) => e.code + " " + (e.title || "") + " " + ((e.error_data && e.error_data.details) || "")) }));
+          const { token, project } = await googleToken(env);
+          await fetch(`https://firestore.googleapis.com/v1/projects/${project}/databases/(default)/documents/whatsapp_robo/ultimo_status`, { method: "PATCH", headers: { authorization: "Bearer " + token, "content-type": "application/json" }, body: JSON.stringify({ fields: { json: { stringValue: JSON.stringify(resumo).slice(0, 3000) }, em: { stringValue: new Date().toISOString() } } }) });
+        }
+      } catch (e) {}
+      return new Response("ok");
+    }
     if (url.pathname === "/teste-whatsapp") {
       try {
         const G = "https://graph.facebook.com/v24.0/";
@@ -45,7 +62,13 @@ export default {
           const pj = await (await fetch(G + w + "/phone_numbers?fields=id,display_phone_number,verified_name", { headers: { authorization: "Bearer " + tk } })).json();
           contas.push({ conta: w, numeros: pj.data || [], erro: pj.error && pj.error.message });
         }
-        return json({ ok: !!dd.is_valid, validade: dd.expires_at === 0 ? "nunca vence" : dd.expires_at, permissoes: dd.scopes, app: dd.application, numero: env.WHATSAPP_PHONE_ID, contas, erro: d.error && d.error.message });
+        let ultimo = null;
+        try {
+          const { token, project } = await googleToken(env);
+          const u = await (await fetch(`https://firestore.googleapis.com/v1/projects/${project}/databases/(default)/documents/whatsapp_robo/ultimo_status`, { headers: { authorization: "Bearer " + token } })).json();
+          if (u.fields) ultimo = { em: u.fields.em.stringValue, status: JSON.parse(u.fields.json.stringValue) };
+        } catch (e) {}
+        return json({ ok: !!dd.is_valid, ultimo_status: ultimo, validade: dd.expires_at === 0 ? "nunca vence" : dd.expires_at, permissoes: dd.scopes, app: dd.application, numero: env.WHATSAPP_PHONE_ID, contas, erro: d.error && d.error.message });
       } catch (e) { return json({ ok: false, erro: String(e.message || e).slice(0, 200) }, 500); }
     }
     return json({ ok: true, robo: "rotina-whatsapp", versao: "teste-3" });

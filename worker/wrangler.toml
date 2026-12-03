@@ -5,3 +5,4 @@ workers_dev = true
 
 [vars]
 WHATSAPP_PHONE_ID = "1734868366373672"
+WEBHOOK_VERIFY = "rotina-robo-2026"
