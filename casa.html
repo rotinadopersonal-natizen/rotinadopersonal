@@ -475,7 +475,7 @@ const NAT_LBL={custo:"Custo",gasto:"Gasto",trabalho:"Custo do trabalho"};
 const NAT_TXT={custo:"Custo: o que a casa precisa.",gasto:"Gasto: o que dá para cortar.",trabalho:"Custo do trabalho: despesa para trabalhar."};
 const natPadrao=c=>/^(Trabalho|Ferramentas de trabalho)$/.test(c||"")?"trabalho":/^(Lanche e sorvete|Lazer|Datas especiais)$/.test(c||"")?"gasto":"custo";
 const natDe=l=>NAT_LBL[l.nat]?l.nat:natPadrao(l.cat);
-const CATS_E=["Alunos","Salário Pâmala","Extra","Outros"];
+const CATS_E=["Alunos","Salário Mailson","Salário Pâmala","Extra","Outros"];
 const MESES=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
 const $=s=>document.querySelector(s);
 const brl=n=>(n<0?"−":"")+"R$ "+Math.abs(n||0).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -667,8 +667,14 @@ $("#fLanc").addEventListener("submit",async e=>{e.preventDefault();
 });
 
 /* ---------- lançar por voz ---------- */
-const VOZ_G=[["Farmácia",/farmac|remedio|drogaria|droga raia|drogasil/],["Mercado",/mercado|supermercado|feira|sacolao|hortifruti|padaria|acougue/],["Lanche e sorvete",/lanche|sorvete|acai|pizza|hamburguer|ifood|salgado|pastel|lanchonete/],["Uber",/uber|\b99\b|corrida|taxi/],["Pet",/\bpet\b|racao|veterinari|mike|petshop/],["Combustível",/gasolina|combustivel|etanol|alcool|posto|abasteci/],["Ferramentas de trabalho",/ferramenta/],["Trabalho",/trabalho/],["Datas especiais",/aniversario|presente|natal|pascoa|dia das maes|dia dos pais/],["Lazer",/lazer|cinema|passeio|parque|viagem|show/],["Educação",/escola|curso|natacao|bale|faculdade|educacao|material escolar|pos graduacao/],["Investimento",/investiment|investi\b|poupanca|guardei/],["Moradia",/aluguel|moradia|condominio/],["Casa e roupas",/roupa|calcado|sapato|tenis|casa/]];
-const VOZ_E=[["Alunos",/aluno|mensalidade|personal/],["Salário Pâmala",/salario/],["Extra",/extra|bico/]];
+const VOZ_G=[["Farmácia",/farmac|remedio|drogaria|droga raia|drogasil/],["Mercado",/mercado|supermercado|feira|sacolao|hortifruti|padaria|acougue/],["Lanche e sorvete",/lanche|sorvete|acai|pizza|hamburguer|ifood|salgado|pastel|lanchonete|frango|assado|restaurante|marmita|marmitex|almoco|jantar|churrasco|espetinho|comida/],["Uber",/uber|\b99 ?pop\b|\b(no|do|de) 99\b(?! ?(reais|real|conto|,))|corrida|taxi/],["Pet",/\bpet\b|racao|veterinari|mike|petshop/],["Combustível",/gasolina|combustivel|etanol|alcool|posto|abasteci/],["Ferramentas de trabalho",/ferramenta/],["Trabalho",/trabalho/],["Datas especiais",/aniversario|presente|natal|pascoa|dia das maes|dia dos pais/],["Lazer",/lazer|cinema|passeio|parque|viagem|show/],["Educação",/escola|curso|natacao|bale|faculdade|educacao|material escolar|pos graduacao/],["Investimento",/investiment|\binvesti|poupanca|guardei|apliquei|tesouro|\bcdb\b|caixinha/],["Moradia",/aluguel|moradia|condominio|\bluz\b|energia|cemig|\bagua\b|copasa|internet|\bgas\b|botijao/],["Casa e roupas",/roupa|calcado|sapato|tenis|casa/]];
+const VOZ_E=[["Salário Pâmala",/(pamala|pamela|pam\b).*(salario|recebeu)|salario.*(pamala|pamela)/],["Salário Mailson",/aluno|mensalidade|personal|mailson|salario/],["Extra",/extra|bico/]];
+/* contas fixas faladas: "paguei 120 da luz" marca a conta como paga (custo de casa) */
+const VOZ_CT=[/\bluz\b|energia|cemig|eletric/,/\bagua\b|copasa|saae|esgoto/,/internet|wi ?fi|fibra/,/\bgas\b|botijao/,/aluguel/,/condominio/,/telefone|celular|plano do/];
+function vozConta(t){const cs=(S.contas||[]).filter(c=>contaAtiva(c,S.mes));
+  for(const c of cs){const n=semAc(c.nome);if(n.length>=3&&t.includes(n))return c}
+  for(const re of VOZ_CT){if(!re.test(t))continue;const c=cs.find(c=>re.test(semAc(c.nome)));if(c)return c}
+  return null}
 function vozValor(t){const s=t.replace(/r\$\s*/g," ");
   const num=/(\d{1,3}(?:\.\d{3})+|\d+)(?:[.,](\d{1,2})(?!\d))?(\s*mil\b)?/;
   let m=s.match(new RegExp(num.source+"\\s*(?:reais|real|conto|pila)"))||s.match(num);if(!m)return NaN;
@@ -676,35 +682,55 @@ function vozValor(t){const s=t.replace(/r\$\s*/g," ");
   if(!m[2]){const c=s.match(/e\s+(\d{1,2})\s+centavos/);if(c)v+=+c[1]/100}
   return Math.round(v*100)/100}
 function vozLer(txt){const t=semAc(txt);
-  const tipo=/\b(recebi|receb\w*|entrada|entrou|ganhei|salario|aluno pagou)\b/.test(t)&&!/\b(paguei|gastei|comprei)\b/.test(t)?"entrada":"gasto";
+  const tipo=/\b(recebi|receb\w*|entrada|entrou|ganhei|salario|aluno pagou)\b/.test(t)&&!/\b(paguei|gastei|gastou|comprei|investi|apliquei)\b/.test(t)?"entrada":"gasto";
+  const VB="\\s+(recebeu|gastou|pagou|investiu|comprou|ganhou|guardou)",quem=new RegExp("\\b(pamala|pamela|pam)"+VB).test(t)?"Pâmala":new RegExp("\\bmailson"+VB).test(t)?"Mailson":null;
   let cat=null;const extras=tipo==="gasto"?((S.cfg&&S.cfg.catsG)||[]):((S.cfg&&S.cfg.catsE)||[]);
-  for(const c of extras){if(t.includes(semAc(c))){cat=c;break}}
+  if(tipo==="gasto"&&/\b(investi|invest\w*|apliquei|guardei)\b/.test(t))cat="Investimento";
+  const conta=tipo==="gasto"&&!cat&&/\b(paguei|pago|pagar|conta|boleto)\b/.test(t)?vozConta(t):null;
+  if(!cat)for(const c of extras){if(t.includes(semAc(c))){cat=c;break}}
   if(!cat)for(const [c,re] of (tipo==="gasto"?VOZ_G:VOZ_E)){if(re.test(t)){cat=c;break}}
   if(!cat)cat=tipo==="gasto"?null:"Outros";
+  if(tipo==="entrada"&&cat==="Salário Mailson"&&quem==="Pâmala")cat="Salário Pâmala";
   let nat=cat?natPadrao(cat):"custo";if(/\b(custo do trabalho|pro trabalho|para o trabalho|do trabalho)\b/.test(t))nat="trabalho";else if(/\bcusto\b/.test(t))nat="custo";else if(/superfluo|da pra cortar|desnecessari/.test(t))nat="gasto";
   const pago=!/(vou pagar|a pagar|pagar depois|nao paguei|ainda nao|fiado)/.test(t);
   let para=null;if(cat==="Educação"){if(/sophia|sofia|natacao|bale/.test(t))para="Sophia";else if(/pamala|pamela/.test(t))para="Pâmala";else if(/mailson/.test(t))para="Mailson"}
-  return {tipo,valor:vozValor(t),cat,nat,pago,para,txt}}
+  if(cat==="Moradia"&&!/superfluo|da pra cortar/.test(t))nat="custo";
+  return {tipo,valor:vozValor(t),cat,nat,natFixa:/\bcusto\b|superfluo|da pra cortar|desnecessari/.test(t),pago,para,txt,quem,conta}}
 function vozPreencher(r){const bt=$('#lTipo [data-v="'+r.tipo+'"]');if(bt)bt.click();
   if(r.cat){S.cat=r.cat}S.nat=r.tipo==="gasto"?r.nat:S.nat;if(r.para)S.para=r.para;drawCats();S.nat=r.nat;drawNat();
   const pb=$('#lPago [data-v="'+(r.pago?"1":"0")+'"]');if(pb)pb.click();
-  $("#lValor").value=r.valor>0?fmtIn(r.valor):"";$("#lData").value=todayStr}
+  $("#lValor").value=r.valor>0?fmtIn(r.valor):"";$("#lData").value=todayStr;
+  if(r.quem){S.quem=r.quem;[...$("#lQuem").children].forEach(x=>x.classList.toggle("on",x.dataset.v===r.quem))}}
+function vozConfirmaConta(r){const md=$("#modal"),c=r.conta,key=S.mes+"_"+c.id,ja=S.pags&&S.pags[c.id];
+  $("#mdTit").textContent="Confirma o pagamento?";
+  $("#mdBody").innerHTML=`<p class="note" style="margin:0 0 10px;text-align:center">Você disse: “${esc(r.txt)}”</p>
+    <div class="sheet" style="padding:10px 12px;text-align:center;line-height:1.7">
+    <div>Conta: <b>${esc(c.nome)}</b> (${esc(GLBL[grupoConta(c)]||"Custos de casa")})</div>
+    <div>Marcar como <b>paga</b> em ${esc(monthLabel(S.mes).toLowerCase())}: <b>${brl(r.valor)}</b></div>
+    <div>É: <b>Custo</b> · Pago hoje</div>${ja?`<div class="note">Ela já estava paga; o valor será atualizado.</div>`:""}</div>
+    <div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="btn ghost" id="vzLan" style="flex:1">Lançar como saída</button><button type="button" class="btn" id="vzOk" style="flex:1">Sim, marcar paga</button></div>`;
+  md.classList.add("on");
+  $("#vzOk").onclick=async()=>{if(!S.db){toast("Entre na sua conta para salvar");return}try{await S.db.doc("pagamentos/"+key).set({mes:S.mes,contaId:c.id,valor:r.valor,em:ja&&ja.em||Date.now(),pagoEm:todayStr});md.classList.remove("on");toast("Conta "+c.nome+" marcada como paga")}catch(err){handleWriteErr(err)}};
+  $("#vzLan").onclick=()=>{md.classList.remove("on");vozConfirma(Object.assign({},r,{conta:null,cat:r.cat||"Moradia",nat:"custo"}))}}
 function vozConfirma(r){const md=$("#modal"),g=r.tipo==="gasto";
+  const lista=g?CATS_G:ordCat([...CATS_E,...((S.cfg&&S.cfg.catsE)||[])]);
   $("#mdTit").textContent="Confirma o lançamento?";
   $("#mdBody").innerHTML=`<p class="note" style="margin:0 0 10px;text-align:center">Você disse: “${esc(r.txt)}”</p>
     <div class="sheet" style="padding:10px 12px;text-align:center;line-height:1.7">
     <div><b>${g?"Saída":"Entrada"}</b> de <b>${brl(r.valor)}</b></div>
-    <div>Categoria: <b>${esc(r.cat)}</b>${r.para?" · "+esc(r.para):""}</div>
+    <div>Categoria: ${r.cat?`<b>${esc(r.cat)}</b>${r.para?" · "+esc(r.para):""}`:`<select id="vzCat" style="font-size:16px;padding:6px;border-radius:8px"><option value="">Escolha…</option>${lista.map(c=>`<option>${esc(c)}</option>`).join("")}</select>`}</div>
     ${g?`<div>É: <b>${esc(NAT_LBL[r.nat])}</b></div><div>${r.pago?"Já pago":"A pagar"}</div>`:""}
-    <div>Quem: <b>${esc(S.quem)}</b> · Hoje</div></div>
+    <div>Quem: <b>${esc(r.quem||S.quem)}</b> · Hoje</div></div>
     <div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="btn ghost" id="vzCor" style="flex:1">Corrigir</button><button type="button" class="btn" id="vzOk" style="flex:1">Sim, lançar</button></div>`;
   md.classList.add("on");
-  $("#vzOk").onclick=()=>{md.classList.remove("on");vozPreencher(r);$("#fLanc").requestSubmit()};
+  const vc=$("#vzCat");if(vc)vc.onchange=()=>{r.cat=vc.value||null;if(r.cat&&g&&!r.natFixa)r.nat=natPadrao(r.cat)};
+  $("#vzOk").onclick=()=>{if(!r.cat){toast("Escolha a categoria");return}md.classList.remove("on");const q0=S.quem;vozPreencher(r);$("#fLanc").requestSubmit();if(r.quem){S.quem=q0;[...$("#lQuem").children].forEach(x=>x.classList.toggle("on",x.dataset.v===q0))}};
   $("#vzCor").onclick=()=>{md.classList.remove("on");vozPreencher(r);go("lancar")}}
 function vozMsg(t){$("#mdTit").textContent="Lançar por voz";$("#mdBody").innerHTML=`<p style="text-align:center;margin:0">${esc(t)}</p>`;$("#modal").classList.add("on")}
 function vozProcessar(txt){const r=vozLer(txt);
-  if(!(r.valor>0)||!r.cat){vozPreencher(r);go("lancar");
-    vozMsg(`Você disse: “${txt}”. ${!(r.valor>0)?"Não entendi o valor":"Não entendi a categoria"}. Já abri o formulário: complete e toque em Salvar. Dica: fale assim — “Gastei 35 reais na farmácia”.`);return}
+  if(r.valor>0&&r.conta&&r.pago){vozConfirmaConta(r);return}
+  if(!(r.valor>0)){vozPreencher(r);go("lancar");
+    vozMsg(`Você disse: “${txt}”. ${"Não entendi o valor"}. Já abri o formulário: complete e toque em Salvar. Dica: fale assim — “Gastei 35 reais na farmácia”.`);return}
   vozConfirma(r)}
 const SRec=window.SpeechRecognition||window.webkitSpeechRecognition;let vozRec=null;
 function vozOuvir(){if(S.readOnly){toast("Você só pode ver este site, não editar");return}
@@ -1400,8 +1426,8 @@ const RP_OWNER="0HtqKqXRaLN9hQ34QlPmG4nB2fi1", CASA="casa/familia";
 
 <script>
 /* Aviso de atualização do Finanças da Casa */
-window.CASA_VER="2026-12-05a";
-window.CASA_NOV=["Novo botão 🎤 Lançamentos (no meio das abas, embaixo, e em Lançar): toque e fale, por exemplo “Gastei 35 reais na farmácia” ou “Recebi 200 de aluno”. Aparece uma janela para confirmar antes de salvar.","Cada saída agora é separada em Custo (o que a casa precisa), Gasto (o que dá para cortar) ou Custo do trabalho. Já vem marcado pela categoria e dá para trocar. Em Lançar aparece o total de cada um no mês.","Histórico: toquem em várias contas e os resultados vão se juntando embaixo. Toque num resultado para editar ali mesmo (pagamento do mês ou lançamento).","Contas: o botão “📎 Boleto e recibo” embaixo do nome abre uma janela para anexar e ver o boleto e o recibo.","Início, em “ver para onde está indo o dinheiro”: toque num item para editar numa janela. Em Gastos do mês, Educação e Investimento há o botão “+ Novo lançamento”.","A aba Limites agora se chama “Limites para gastos”.","Avisos do Início: toquem no × para fechar. Fica salvo em cada celular, e “Mostrar avisos fechados” traz de volta. Se o valor do aviso mudar, ele aparece de novo.","Contas: o nome da conta agora fica num botão com ✎, para ficar claro que dá para tocar e editar.","Início: toque num aviso de categoria (ex.: “Outros passou do limite”) para ver todos os lançamentos dela no mês. Dá para editar cada um e o limite. O aviso de dívidas atrasadas abre a aba Dívidas.","Lançar: novo “Pago agora?”. Gasto já pago sai como pago; “Não, vou pagar” entra no “Somar para pagar”.","Nova aba Histórico: busquem pelo nome (ex.: Cemig) e aparecem todos os meses dessa conta e os lançamentos com esse nome, pagos e em aberto.","Lançar: nova categoria Moradia, botão “+ Nova categoria” e categorias em ordem alfabética. “Outros” saiu dos gastos.","Toque num lançamento do mês para editar descrição, valor, data, categoria, quem e se já foi pago.","“Somar para pagar” mostra cada gasto marcado como “a pagar”. Ao marcar como pago, ele sai da soma.","“Somar para pagar” agora mostra também as faturas de cartão (como a do Nubank) e os gastos lançados no mês, por categoria. Cada gasto lançado já entra somado; desmarquem o que não for pagar. Atenção: se as compras do cartão já foram lançadas como gasto, marquem a fatura OU os gastos, não os dois.","Contas: toque no nome da conta e abre uma janela para ajustar valor, vencimento e pagamento do mês (paga ou não, data em que pagaram e valor pago com desconto). Ao marcar “Paga”, a data já vem com o dia de hoje.","Renda: o salário da Pâmala pode ser quinzenal. Em “Renda prevista”, marquem “recebe em 2 vezes” e coloquem dia e valor de cada parte. Depois é só tocar em “Recebi” em cada parte.","Conta com mais de um mês em aberto: ao tocar em “Paguei”, marquem quais meses foram pagos (um ou vários).","Nova aba Renda: lancem cada valor que receberem (alunos, salário, extras). O Caixa do mês passa a usar o que foi recebido de verdade.","“Livre para gastar” virou “Caixa do mês”: diminui a cada conta paga e gasto lançado, e mostra o que falta pagar e a sobra prevista.","Novo no Início: “Somar para pagar”. Atrasados primeiro, depois dívidas e o que deixa no negativo (como o cheque especial) e as contas a vencer. Marquem o que vão pagar e digitem outro valor se negociarem.","A aba Contas agora cabe inteira na tela, sem cortar a coluna Situação.","No Início, toque em qualquer item do detalhe para ajustar o valor ali mesmo ou marcar como quitado.","Em Dívida atrasada, marquem só as dívidas que querem somar para ver o total delas.","A aba em que vocês estão fica amarela."];
+window.CASA_VER="2026-12-05b";
+window.CASA_NOV=["Voz mais esperta: “Gastei…” vira saída; “Investi…” vai para Investimento; “Paguei 120 da luz” marca a conta Luz como paga (custo de casa); “Mailson recebeu 300 de aluno” vira entrada em Salário Mailson. Se não reconhecer a categoria, você escolhe na própria janela.","Novo botão 🎤 Lançamentos (no meio das abas, embaixo, e em Lançar): toque e fale, por exemplo “Gastei 35 reais na farmácia” ou “Recebi 200 de aluno”. Aparece uma janela para confirmar antes de salvar.","Cada saída agora é separada em Custo (o que a casa precisa), Gasto (o que dá para cortar) ou Custo do trabalho. Já vem marcado pela categoria e dá para trocar. Em Lançar aparece o total de cada um no mês.","Histórico: toquem em várias contas e os resultados vão se juntando embaixo. Toque num resultado para editar ali mesmo (pagamento do mês ou lançamento).","Contas: o botão “📎 Boleto e recibo” embaixo do nome abre uma janela para anexar e ver o boleto e o recibo.","Início, em “ver para onde está indo o dinheiro”: toque num item para editar numa janela. Em Gastos do mês, Educação e Investimento há o botão “+ Novo lançamento”.","A aba Limites agora se chama “Limites para gastos”.","Avisos do Início: toquem no × para fechar. Fica salvo em cada celular, e “Mostrar avisos fechados” traz de volta. Se o valor do aviso mudar, ele aparece de novo.","Contas: o nome da conta agora fica num botão com ✎, para ficar claro que dá para tocar e editar.","Início: toque num aviso de categoria (ex.: “Outros passou do limite”) para ver todos os lançamentos dela no mês. Dá para editar cada um e o limite. O aviso de dívidas atrasadas abre a aba Dívidas.","Lançar: novo “Pago agora?”. Gasto já pago sai como pago; “Não, vou pagar” entra no “Somar para pagar”.","Nova aba Histórico: busquem pelo nome (ex.: Cemig) e aparecem todos os meses dessa conta e os lançamentos com esse nome, pagos e em aberto.","Lançar: nova categoria Moradia, botão “+ Nova categoria” e categorias em ordem alfabética. “Outros” saiu dos gastos.","Toque num lançamento do mês para editar descrição, valor, data, categoria, quem e se já foi pago.","“Somar para pagar” mostra cada gasto marcado como “a pagar”. Ao marcar como pago, ele sai da soma.","“Somar para pagar” agora mostra também as faturas de cartão (como a do Nubank) e os gastos lançados no mês, por categoria. Cada gasto lançado já entra somado; desmarquem o que não for pagar. Atenção: se as compras do cartão já foram lançadas como gasto, marquem a fatura OU os gastos, não os dois.","Contas: toque no nome da conta e abre uma janela para ajustar valor, vencimento e pagamento do mês (paga ou não, data em que pagaram e valor pago com desconto). Ao marcar “Paga”, a data já vem com o dia de hoje.","Renda: o salário da Pâmala pode ser quinzenal. Em “Renda prevista”, marquem “recebe em 2 vezes” e coloquem dia e valor de cada parte. Depois é só tocar em “Recebi” em cada parte.","Conta com mais de um mês em aberto: ao tocar em “Paguei”, marquem quais meses foram pagos (um ou vários).","Nova aba Renda: lancem cada valor que receberem (alunos, salário, extras). O Caixa do mês passa a usar o que foi recebido de verdade.","“Livre para gastar” virou “Caixa do mês”: diminui a cada conta paga e gasto lançado, e mostra o que falta pagar e a sobra prevista.","Novo no Início: “Somar para pagar”. Atrasados primeiro, depois dívidas e o que deixa no negativo (como o cheque especial) e as contas a vencer. Marquem o que vão pagar e digitem outro valor se negociarem.","A aba Contas agora cabe inteira na tela, sem cortar a coluna Situação.","No Início, toque em qualquer item do detalhe para ajustar o valor ali mesmo ou marcar como quitado.","Em Dívida atrasada, marquem só as dívidas que querem somar para ver o total delas.","A aba em que vocês estão fica amarela."];
 (function(){
   function popup(){var m=document.getElementById("modal");if(!m)return;
     document.getElementById("mdTit").textContent="Atualização do site";
