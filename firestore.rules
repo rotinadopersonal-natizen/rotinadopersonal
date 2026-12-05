@@ -158,7 +158,7 @@ service cloud.firestore {
       allow get: if true;
       allow create: if request.auth != null && request.resource.data.prof == request.auth.uid && (isAdmin() || acessoOk(request.auth.uid));
       allow update: if request.auth != null && resource.data.prof == request.auth.uid && request.resource.data.prof == request.auth.uid && (isAdmin() || acessoOk(request.auth.uid));
-      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(["foto", "info", "alAt"])
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(["foto", "info", "alAt", "modelo"]) && (!("modelo" in request.resource.data) || (request.resource.data.modelo is string && request.resource.data.modelo.size() <= 20))
         && (!("foto" in request.resource.data) || (request.resource.data.foto is string && request.resource.data.foto.size() < 400000 && request.resource.data.foto.matches("^data:image/.*")))
         && (!("info" in request.resource.data) || (request.resource.data.info is map && request.resource.data.info.keys().hasOnly(["objetivo", "sobre", "saude", "instagram"])));
       allow delete: if request.auth != null && resource.data.prof == request.auth.uid;

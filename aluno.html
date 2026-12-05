@@ -52,6 +52,52 @@ textarea.inp{min-height:90px;resize:vertical}
 .bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;width:0;background:var(--accent)}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:12px;font-weight:600;z-index:60;max-width:90vw;text-align:center;display:none}
 .rod{text-align:center;color:var(--muted);font-size:12px;margin:18px 0}
+
+/* ---------- Modelos do perfil ---------- */
+.cfgr{margin:0 0 10px}
+.mods{display:grid;gap:10px;margin:0 0 14px}
+.mod{all:unset;cursor:pointer;display:grid;grid-template-columns:84px 1fr;gap:12px;align-items:center;padding:10px;border-radius:14px;border:2px solid var(--line);background:var(--surface);text-align:left}
+.mod.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.mod b{display:block;font-size:16px}.mod small{color:var(--muted);font-size:13px}
+.mini{height:84px;border-radius:10px;overflow:hidden;position:relative}
+.mini.cl{background:#EFE7CC}.mini.cl::before{content:"";position:absolute;left:27px;top:12px;width:30px;height:30px;border-radius:50%;background:#FBF8EF;border:3px solid #7A2A2A}.mini.cl::after{content:"";position:absolute;left:14px;right:14px;top:52px;height:8px;border-radius:4px;background:#7A2A2A;box-shadow:0 13px 0 #E2D8BE}
+.mini.at{background:linear-gradient(180deg,#3a3d44,#0B0B0D 70%)}.mini.at::before{content:"";position:absolute;left:8px;top:40px;width:26px;height:26px;border-radius:50%;background:#0B0B0D;border:3px solid var(--sw,#E8B931)}.mini.at::after{content:"";position:absolute;left:38px;right:8px;top:48px;height:9px;background:#F2F2F2;box-shadow:0 14px 0 var(--sw,#E8B931)}
+.mini.rv{background:#fff;border:1px solid #ddd}.mini.rv::before{content:"PERFIL";position:absolute;left:0;right:0;top:4px;text-align:center;font:700 17px/1 var(--fd);letter-spacing:.06em;color:var(--sw,#D7263D)}.mini.rv::after{content:"";position:absolute;left:18px;right:18px;top:24px;bottom:8px;background:linear-gradient(0deg,#222 0 22%,#bbb 22%)}
+.cores{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:6px 0 14px}
+.cor{all:unset;cursor:pointer;width:38px;height:38px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line)}
+.cor.on{box-shadow:0 0 0 3px var(--fg)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px}
+.stats div{text-align:center;border-radius:14px;padding:10px 4px}
+.stats b{display:block;font-family:var(--fd);font-size:28px;line-height:1}
+.stats span{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+/* Modelo Atleta: escuro, capa com a última foto e números grandes */
+body.m-atleta{--bg:#0B0B0D;--surface:#16171B;--fg:#F2F2F2;--muted:#9A9DA3;--line:#2A2C33;--sunk:#1E2025;--accent:var(--ac,#E8B931);--accent-fg:#111}
+.m-atleta .inp{background:#0F1013;color:#F2F2F2;border-color:#2A2C33}
+.m-atleta .btn{color:#F2F2F2}.m-atleta .btn.p{color:var(--accent-fg)}
+.at-cap{position:relative;margin:0 -12px;height:250px;background:#1E2025 center/cover no-repeat;display:flex;align-items:flex-end}
+.at-cap::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,11,13,.15),rgba(11,11,13,.55) 55%,#0B0B0D)}
+.at-in{position:relative;z-index:1;display:flex;align-items:flex-end;gap:12px;padding:0 14px 6px;width:100%}
+.at-av{width:92px;height:92px;flex:0 0 auto;border-radius:50%;border:4px solid var(--accent);overflow:hidden;background:#1E2025;display:grid;place-items:center;font-size:36px}
+.at-av img{width:100%;height:100%;object-fit:cover}
+.at-nm{font:700 40px/.9 var(--fd);text-transform:uppercase;letter-spacing:.01em;margin:0;color:#fff}
+.at-ob{display:inline-block;margin-top:6px;padding:4px 10px;border-radius:999px;background:var(--accent);color:var(--accent-fg);font-weight:800;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em}
+.m-atleta .stats div{background:#16171B;border:1px solid #2A2C33}.m-atleta .stats b{color:var(--accent)}
+.at-str{display:flex;gap:6px;overflow-x:auto;margin:10px 0 0;padding-bottom:4px}.at-str img{width:86px;height:110px;object-fit:cover;border-radius:10px;flex:0 0 auto}
+/* Modelo Revista: claro, estilo capa de revista */
+body.m-revista{--bg:#F4F4F2;--surface:#FFFFFF;--fg:#111;--muted:#6B6B6B;--line:#E3E3E0;--sunk:#F1F1EE;--accent:var(--ac,#D7263D);--accent-fg:#fff}
+.rv-cap{position:relative;background:#fff;border:1px solid var(--line);margin:0 0 12px;padding:12px 12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.08)}
+.rv-mast{font:700 64px/.85 var(--fd);letter-spacing:.02em;text-transform:uppercase;color:var(--accent);text-align:center;margin:0}
+.rv-ed{display:flex;justify-content:space-between;font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:#111;border-top:2px solid #111;border-bottom:1px solid #111;padding:4px 0;margin:6px 0 10px}
+.rv-ft{position:relative;aspect-ratio:4/5;background:#ddd center/cover no-repeat;display:flex;align-items:flex-end;overflow:hidden}
+.rv-ft .ph{position:absolute;inset:0;display:grid;place-items:center;font-size:70px;color:#999}
+.rv-tx{position:relative;width:100%;padding:60px 14px 14px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.78))}
+.rv-tx h1{color:#fff;font-size:46px;text-transform:uppercase;margin:0}
+.rv-tx p{color:#fff;margin:6px 0 0;font-weight:700}
+.rv-tx p em{font-style:normal;background:var(--accent);color:var(--accent-fg);padding:1px 6px}
+.m-revista .stats div{border-top:3px solid #111;border-radius:0;background:transparent}.m-revista .stats b{font-size:34px}
+.m-revista .card{border-radius:0;border:0;border-top:3px solid #111;box-shadow:none}
+.m-revista .card h2{text-transform:uppercase;letter-spacing:.04em;text-align:left}
+.m-revista .tabs button{border-radius:0}
 .repcard.cap{width:680px!important;max-width:none!important}.repcard.cap .rep-2c:not(.one){grid-template-columns:1.15fr 1fr}.pc-foto{width:110px;height:110px;border-radius:50%;object-fit:cover;justify-self:center;border:3px solid var(--g);margin:4px auto}.repcard{--fg:#141414;--muted:#6B6F76;--surface:#FFFFFF;--bad:#C0392B;background:#F7F7F8;color:#141414;border-radius:22px;padding:18px;display:grid;gap:14px;font-family:var(--f-body)}.repcard .ebar-top{font-size:17px;color:#141414}.repcard .ebar-top b{font-size:20px;color:#141414}.repcard .etrack{height:16px;background:#E6E9EE}.repcard{padding:26px}.repcard .ebar-top b small{font-size:12px;color:#6B6F76}.repcard .good{color:#1D7A4A}.repcard .meh,.repcard .eq{color:#6B6F76}.pcard{background:var(--pbg,#0E0E0E);color:#EDE6DA;font-family:var(--f-body);padding:34px 30px 22px;text-align:center;border-top:6px solid var(--g);display:grid;gap:8px}.pc-logo{display:grid;justify-items:center;gap:2px;margin-bottom:8px}.pc-m{font-family:var(--f-display);font-weight:700;font-size:64px;line-height:.9;color:var(--g)}.pc-n{font-size:22px;letter-spacing:.32em;font-weight:600;color:#F3EDE3;padding-left:.32em}.pc-s{font-size:10px;letter-spacing:.3em;color:var(--g);border-top:1px solid var(--g);padding-top:3px}.pc-k{font-size:11px;letter-spacing:.24em;color:var(--g);font-weight:700;margin:6px 0 0}.pc-h{font-family:var(--f-display);font-size:46px;margin:0;color:#fff;line-height:1}.pc-d{font-size:13px;color:#BFB7AA;margin:0}.pc-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}.pc-t{background:var(--pt,#181818);border:1px solid #2A2A2A;border-radius:10px;padding:10px 4px;display:grid;gap:2px}.pc-t b{font-family:var(--f-display);font-size:30px;color:#fff;line-height:1.05}.pc-t span{font-size:11px;color:#BFB7AA}.pc-t2{font-size:18px;font-weight:700;margin:6px 0 0;color:#fff;font-family:var(--f-body)}.pc-p{font-size:13px;line-height:1.5;color:#A8A096;margin:0}.pc-w{color:#EDE6DA}.pc-gold{color:var(--g);font-style:italic;font-size:14px;margin:0}.pc-box{border:1px solid var(--g);border-radius:12px;padding:10px 14px;background:var(--pbox,#16130E);display:grid;gap:4px;margin-top:4px}.pc-box b{font-size:11px;letter-spacing:.2em;color:var(--g)}.pc-box p{margin:0;font-size:12.5px;line-height:1.45;color:#EDE6DA}.pc-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px 0;max-width:420px;margin:0 auto;width:100%}.pc-cal span{display:grid;place-items:center;font-size:12px;color:#8E877C}.pc-cal .pc-wd{font-size:10px;color:#77716A}.pc-cal i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center}.pc-leg{display:flex;justify-content:center;gap:18px;font-size:11px;color:#A8A096}.pc-leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}.pc-sig{font-size:11px;color:#8E877C;margin:0}.pc-soc{display:grid;gap:2px;justify-items:center;text-align:center;font-size:11.5px;color:#CFC6B6;margin-top:6px}.pc-soc b{color:var(--g)}.pc-fl{margin:2px 0 0;padding-left:16px;display:grid;gap:3px;font-size:13px;color:#E8E2D6}.pc-fl span{color:#BDB6A8}.pc-fl{text-align:left;justify-self:stretch}.pc-box p b,.pc-fl b{letter-spacing:normal!important;font-size:inherit!important;text-transform:none!important;display:inline!important}.pc-bar{width:110px;height:3px;background:var(--g);margin:6px auto 0;border-radius:2px}.pc-red{color:#FF6B5E;font-size:12.5px;line-height:1.45;font-weight:600;margin:4px 0 0;border:1px solid #6B2621;background:#1E0F0D;border-radius:10px;padding:8px 12px}.pc-img{max-width:170px;max-height:96px;object-fit:contain;margin-bottom:4px}.thprev .pc-m{font-size:40px}.thprev .pc-n{font-size:15px}
 </style>
 </head>
@@ -70,6 +116,10 @@ const ROBO="https://rotina-whatsapp.rotinadopersonal.workers.dev";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const tok=decodeURIComponent((location.hash||"").slice(1)).trim();
+const MODS=[["classico","Clássico","Claro, simples e acolhedor","cl"],["atleta","Atleta","Escuro, com capa da sua última foto e seus números em destaque","at"],["revista","Revista","Você na capa de uma revista, com o seu objetivo como manchete","rv"]];
+const CORES=["#E8B931","#D7263D","#2F6FEB","#1FA45B","#E0559B","#7B4BE0","#FF7A1A"];
+function modeloDe(){ const [m,c]=String(P&&P.modelo||"").split(":"); return {m:MODS.some(x=>x[0]===m)?m:"classico",c:CORES.includes(c)?c:""}; }
+function rr(){ const a=document.activeElement; if(aba==="perfil"&&a&&a.matches&&a.matches(".inp")) return; render(); }
 let db=null, ref=null, P=null, FOTOS=[], VIDS=[], SES=[], REL=[], aba="perfil", relI=0;
 function toast(t,ms){ const e=$("#toast"); e.textContent=t; e.style.display="block"; clearTimeout(toast.t); toast.t=setTimeout(()=>e.style.display="none",ms||2600); }
 function pop(html){ const o=document.createElement("div"); o.className="pop"; o.innerHTML=`<div class="popb">${html}</div>`; document.body.appendChild(o); o.addEventListener("click",e=>{ if(e.target===o||e.target.closest("[data-fechar]")) o.remove(); }); return o; }
@@ -84,7 +134,21 @@ function erro(e){ const m=String(e&&(e.code||e.message)||""); if(/permission|ins
 
 function render(){ const A=$("#app"); if(!P){ return; }
   const info=P.info||{};
-  const head=`<div class="hd"><div class="av">${P.foto?`<img src="${esc(P.foto)}" alt="Foto de ${esc(P.aluno)}">`:"🙂"}</div>
+  const M=modeloDe(); document.body.className=M.m==="classico"?"":"m-"+M.m; if(M.c) document.body.style.setProperty("--ac",M.c); else document.body.style.removeProperty("--ac");
+  const ym=new Date().toISOString().slice(0,7), kgMes=SES.filter(x=>String(x.d).startsWith(ym)).reduce((t,x)=>t+(+x.t||0),0);
+  const stats=`<div class="stats"><div><b>${SES.length}</b><span>treinos</span></div><div><b>${kgMes>=1000?nf(Math.round(kgMes/100)/10)+" t":nf(kgMes)+" kg"}</b><span>no mês</span></div><div><b>${FOTOS.length}</b><span>fotos</span></div></div>`;
+  const capa=(FOTOS[0]&&FOTOS[0].d)||P.foto||"", nome=esc(P.nome||P.aluno||"Meu perfil"), avImg=P.foto?`<img src="${esc(P.foto)}" alt="Foto de ${esc(P.aluno)}">`:"🙂";
+  const btnFoto=`<button class="btn s" data-av>📷 ${P.foto?"Trocar foto":"Colocar foto"}</button>`, btnTreino=P.treinoTok?`<a class="btn p" href="treino.html#${encodeURIComponent(P.treinoTok)}">🏋️ Abrir o treino de hoje</a>`:"";
+  const cfg=`<div class="row cfgr"><button class="btn s" data-cfg>🎨 Personalizar meu perfil</button></div>`;
+  let head;
+  if(M.m==="atleta") head=cfg+`<div class="at-cap" style="${capa?`background-image:url('${esc(capa)}')`:""}"><div class="at-in"><div class="at-av">${avImg}</div><div><h1 class="at-nm">${nome}</h1>${info.objetivo?`<span class="at-ob">${esc(info.objetivo)}</span>`:""}</div></div></div>
+    ${stats}${FOTOS.length>1?`<div class="at-str">${FOTOS.slice(0,8).map(f=>`<img src="${esc(f.d)}" alt="" loading="lazy">`).join("")}</div>`:""}
+    <div class="row" style="margin-top:12px">${btnFoto}${btnTreino}</div>${P.profNome?`<p class="sub" style="text-align:center;margin-top:8px">Professor(a): ${esc(P.profNome)}</p>`:""}`;
+  else if(M.m==="revista"){ const MS2=["JAN","FEV","MAR","ABR","MAI","JUN","JUL","AGO","SET","OUT","NOV","DEZ"], dt=new Date();
+    head=cfg+`<div class="rv-cap"><p class="rv-mast">Perfil</p><div class="rv-ed"><span>Edição ${MS2[dt.getMonth()]} ${dt.getFullYear()}</span><span>Rotina do Personal</span></div>
+    <div class="rv-ft" style="${capa?`background-image:url('${esc(capa)}')`:""}">${capa?"":`<div class="ph">🙂</div>`}<div class="rv-tx"><h1>${nome}</h1>${info.objetivo?`<p>Objetivo: <em>${esc(info.objetivo)}</em></p>`:""}${P.profNome?`<p style="font-weight:500;font-size:13px">com ${esc(P.profNome)}</p>`:""}</div></div></div>
+    ${stats}<div class="row" style="margin-top:12px">${btnFoto}${btnTreino}</div>`; }
+  else head=cfg+`<div class="hd"><div class="av">${P.foto?`<img src="${esc(P.foto)}" alt="Foto de ${esc(P.aluno)}">`:"🙂"}</div>
     <div class="row" style="margin-top:8px"><button class="btn s" data-av>📷 ${P.foto?"Trocar foto":"Colocar foto"}</button></div>
     <h1>${esc(P.nome||P.aluno||"Meu perfil")}</h1>${P.profNome?`<p class="sub">Professor(a): ${esc(P.profNome)}</p>`:""}
     ${P.treinoTok?`<div class="row"><a class="btn p" href="treino.html#${encodeURIComponent(P.treinoTok)}">🏋️ Abrir o treino de hoje</a></div>`:""}</div>`;
@@ -110,10 +174,10 @@ async function carregar(){
   try{ firebase.initializeApp(window.RP_FIREBASE); db=firebase.firestore(); ref=db.doc("perfil/"+tok);
     const sn=await ref.get(); if(!sn.exists){ $("#app").innerHTML=`<p class="vazio">Este perfil não existe mais. Peça um link novo ao seu professor.</p>`; return; }
     P=sn.data(); render();
-    ref.onSnapshot(d=>{ if(d.exists){ P=d.data(); if(aba!=="perfil") render(); } },()=>{});
-    ref.collection("prof").doc("treinos").onSnapshot(d=>{ SES=(d.exists&&d.data().ses)||[]; if(aba==="treinos") render(); },()=>{});
+    ref.onSnapshot(d=>{ if(d.exists){ P=d.data(); rr(); } },()=>{});
+    ref.collection("prof").doc("treinos").onSnapshot(d=>{ SES=(d.exists&&d.data().ses)||[]; rr(); },()=>{});
     ref.collection("prof").doc("relatorios").onSnapshot(d=>{ REL=(d.exists&&d.data().rel)||[]; if(aba==="rel") render(); },()=>{});
-    ref.collection("fotos").orderBy("at","desc").onSnapshot(q=>{ FOTOS=[]; q.forEach(x=>FOTOS.push(Object.assign({id:x.id},x.data()))); if(aba==="fotos") render(); },()=>{});
+    ref.collection("fotos").orderBy("at","desc").onSnapshot(q=>{ FOTOS=[]; q.forEach(x=>FOTOS.push(Object.assign({id:x.id},x.data()))); rr(); },()=>{});
     ref.collection("videos").orderBy("at","desc").onSnapshot(q=>{ VIDS=[]; q.forEach(x=>VIDS.push(Object.assign({id:x.id},x.data()))); if(aba==="videos") render(); },()=>{});
   }catch(e){ $("#app").innerHTML=`<p class="vazio">Não consegui abrir o perfil. Confira a internet e toque para tentar de novo.</p><div class="row"><button class="btn p" onclick="location.reload()">Tentar de novo</button></div>`; }
 }
@@ -121,6 +185,13 @@ async function carregar(){
 document.addEventListener("click",async e=>{ const t=e.target;
   const ab=t.closest("[data-aba]"); if(ab){ aba=ab.dataset.aba; render(); return; }
   const rl=t.closest("[data-rel]"); if(rl){ relI=+rl.dataset.rel; render(); return; }
+  if(t.closest("[data-cfg]")){ const M=modeloDe(); let m=M.m, c=M.c;
+    const o=pop(`<p><b>🎨 Personalize o seu perfil</b></p><div class="mods" id="cfgM"></div><p><b>Cor de destaque</b></p><div class="cores" id="cfgC"></div><div class="row"><button class="btn" data-fechar>Cancelar</button><button class="btn p" data-ok>Usar este modelo</button></div>`);
+    const draw=()=>{ o.querySelector("#cfgM").innerHTML=MODS.map(([k,n,d,cl])=>`<button class="mod ${k===m?"on":""}" data-m="${k}"><span class="mini ${cl}" style="--sw:${c||(cl==="rv"?"#D7263D":"#E8B931")}"></span><span><b>${n}</b><small>${d}</small></span></button>`).join("");
+      o.querySelector("#cfgC").innerHTML=`<button class="cor ${!c?"on":""}" data-c="" title="Padrão do modelo" style="background:conic-gradient(#E8B931,#D7263D,#2F6FEB,#1FA45B,#E8B931)"></button>`+CORES.map(x=>`<button class="cor ${x===c?"on":""}" data-c="${x}" style="background:${x}"></button>`).join(""); };
+    draw(); o.addEventListener("click",ev=>{ const bm=ev.target.closest("[data-m]"); if(bm){ m=bm.dataset.m; draw(); return; } const bc=ev.target.closest("[data-c]"); if(bc){ c=bc.dataset.c; draw(); return; } });
+    o.querySelector("[data-ok]").onclick=()=>{ const nm=MODS.find(x=>x[0]===m)[1]; o.remove(); confirma(`<p>Confirma usar o modelo <b>${nm}</b>?</p>`,"Confirmar",async()=>{ const v=m+(c?":"+c:""); try{ await ref.update({modelo:v,alAt:new Date().toISOString()}); P.modelo=v; render(); toast("Perfil personalizado ✓"); }catch(er){ toast(erro(er),4000); } }); };
+    return; }
   if(t.closest("[data-av]")){ $("#inAv").click(); return; }
   if(t.closest("[data-addfoto]")){ $("#inFoto").click(); return; }
   if(t.closest("[data-addvid]")){ $("#inVid").click(); return; }
