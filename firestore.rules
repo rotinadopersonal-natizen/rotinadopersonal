@@ -121,7 +121,7 @@ service cloud.firestore {
     // Minha Página (rotinadopersonal.com.br/final-do-link): qualquer um lê; um documento por link; só o dono grava (teste: só o ADM)
     function linkOk(slug) {
       return slug.matches("^[a-z0-9]+(-[a-z0-9]+)*$") && slug.size() >= 3 && slug.size() <= 40
-        && !(slug in ["admin", "adm", "conheca", "termos", "treino", "casa", "index", "apresentacao", "videos", "p", "404", "sw", "config", "manifest", "app", "login", "site", "www", "api", "elite", "teste", "pagina", "paginas"]);
+        && !(slug in ["admin", "adm", "conheca", "termos", "treino", "casa", "index", "apresentacao", "videos", "p", "404", "sw", "config", "manifest", "app", "login", "site", "www", "api", "elite", "teste", "pagina", "paginas", "aluno"]);
     }
     function paginaOk() {
       return request.resource.data.dono == request.auth.uid
@@ -148,6 +148,37 @@ service cloud.firestore {
     }
     match /casa/{casaId}/{col}/{docId} {
       allow read, write: if isAdmin() || membroCasa(casaId);
+    }
+    // Perfil do aluno (aluno.html#código): quem tem o link vê; o professor dono cria e atualiza;
+    // o aluno (pelo link) muda só a foto e as informações dele, e coloca/apaga fotos e vídeos
+    function perfilDe(tok) {
+      return /databases/$(database)/documents/perfil/$(tok);
+    }
+    match /perfil/{tok} {
+      allow get: if true;
+      allow create: if request.auth != null && request.resource.data.prof == request.auth.uid && (isAdmin() || acessoOk(request.auth.uid));
+      allow update: if request.auth != null && resource.data.prof == request.auth.uid && request.resource.data.prof == request.auth.uid && (isAdmin() || acessoOk(request.auth.uid));
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(["foto", "info", "alAt"])
+        && (!("foto" in request.resource.data) || (request.resource.data.foto is string && request.resource.data.foto.size() < 400000 && request.resource.data.foto.matches("^data:image/.*")))
+        && (!("info" in request.resource.data) || (request.resource.data.info is map && request.resource.data.info.keys().hasOnly(["objetivo", "sobre", "saude", "instagram"])));
+      allow delete: if request.auth != null && resource.data.prof == request.auth.uid;
+      match /prof/{doc} {
+        allow get: if true;
+        allow create, update: if request.auth != null && get(perfilDe(tok)).data.prof == request.auth.uid && request.resource.data.prof == request.auth.uid;
+        allow delete: if request.auth != null && get(perfilDe(tok)).data.prof == request.auth.uid;
+      }
+      match /fotos/{id} {
+        allow read: if true;
+        allow create: if exists(perfilDe(tok)) && request.resource.data.keys().hasOnly(["d", "at"])
+          && request.resource.data.d is string && request.resource.data.d.size() < 700000 && request.resource.data.d.matches("^data:image/.*");
+        allow delete: if true;
+      }
+      match /videos/{id} {
+        allow read: if true;
+        allow create: if exists(perfilDe(tok)) && request.resource.data.keys().hasOnly(["k", "nome", "tam", "at"])
+          && request.resource.data.k is string && request.resource.data.k.size() < 200 && request.resource.data.k.matches("^" + tok + "/.*");
+        allow delete: if true;
+      }
     }
   }
 }

@@ -24,6 +24,11 @@ const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, header
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
+    // Vídeos do Perfil do aluno (Cloudflare R2, bucket rotina-videos)
+    if (url.pathname === "/video" || url.pathname.startsWith("/video/")) {
+      try { return await videoRota(req, env, url); }
+      catch (e) { return cors(json({ ok: false, erro: String(e.message || e).slice(0, 200) }, 500)); }
+    }
     if (url.pathname === "/teste-firebase") {
       try {
         const { token, project } = await googleToken(env);
@@ -74,3 +79,65 @@ export default {
     return json({ ok: true, robo: "rotina-whatsapp", versao: "teste-3" });
   }
 };
+
+/* ---------- Vídeos do Perfil do aluno ---------- */
+function cors(r, req) {
+  const h = new Headers(r.headers);
+  h.set("access-control-allow-origin", "*");
+  h.set("access-control-allow-methods", "GET,POST,DELETE,OPTIONS");
+  h.set("access-control-allow-headers", "content-type,range");
+  h.set("access-control-expose-headers", "content-length,content-range,accept-ranges");
+  return new Response(r.body, { status: r.status, headers: h });
+}
+const tokOk = (t) => /^[A-Za-z0-9_-]{16,40}$/.test(t || "");
+async function perfilExiste(env, tok) {
+  const { token, project } = await googleToken(env);
+  const r = await fetch(`https://firestore.googleapis.com/v1/projects/${project}/databases/(default)/documents/perfil/${tok}?mask.fieldPaths=prof`, { headers: { authorization: "Bearer " + token } });
+  return r.ok;
+}
+async function videoRota(req, env, url) {
+  if (req.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
+  if (!env.VIDEOS) return cors(json({ ok: false, erro: "sem-r2" }, 503));
+  // Assistir: /video/<tok>/<arquivo> (aceita Range, para o vídeo tocar no iPhone)
+  if (req.method === "GET" && url.pathname.startsWith("/video/")) {
+    const key = decodeURIComponent(url.pathname.slice(7));
+    if (!tokOk(key.split("/")[0])) return cors(new Response("nao", { status: 404 }));
+    const obj = await env.VIDEOS.get(key, { range: req.headers });
+    if (!obj) return cors(new Response("nao", { status: 404 }));
+    const h = new Headers();
+    obj.writeHttpMetadata(h);
+    h.set("etag", obj.httpEtag);
+    h.set("accept-ranges", "bytes");
+    h.set("cache-control", "private, max-age=86400");
+    let status = 200;
+    if (obj.range && req.headers.get("range")) {
+      const off = obj.range.offset || 0;
+      const len = obj.range.length != null ? obj.range.length : obj.size - off;
+      h.set("content-range", `bytes ${off}-${off + len - 1}/${obj.size}`);
+      h.set("content-length", String(len));
+      status = 206;
+    } else h.set("content-length", String(obj.size));
+    return cors(new Response(obj.body, { status, headers: h }));
+  }
+  const tok = url.searchParams.get("tok") || "";
+  if (!tokOk(tok)) return cors(json({ ok: false, erro: "link" }, 400));
+  if (req.method === "POST") {
+    const tam = Number(req.headers.get("content-length") || 0);
+    if (!tam || tam > 100 * 1024 * 1024) return cors(json({ ok: false, erro: "tamanho" }, 413));
+    const tipo = req.headers.get("content-type") || "video/mp4";
+    if (!/^video\//.test(tipo)) return cors(json({ ok: false, erro: "tipo" }, 415));
+    if (!(await perfilExiste(env, tok))) return cors(json({ ok: false, erro: "perfil" }, 403));
+    const ext = (tipo.split("/")[1] || "mp4").replace(/[^a-z0-9]/gi, "").slice(0, 5) || "mp4";
+    const rnd = crypto.getRandomValues(new Uint8Array(6)).reduce((a, b) => a + b.toString(16).padStart(2, "0"), "");
+    const key = `${tok}/${Date.now()}-${rnd}.${ext}`;
+    await env.VIDEOS.put(key, req.body, { httpMetadata: { contentType: tipo } });
+    return cors(json({ ok: true, k: key }));
+  }
+  if (req.method === "DELETE") {
+    const k = url.searchParams.get("k") || "";
+    if (!k.startsWith(tok + "/")) return cors(json({ ok: false }, 400));
+    await env.VIDEOS.delete(k);
+    return cors(json({ ok: true }));
+  }
+  return cors(json({ ok: false }, 405));
+}
