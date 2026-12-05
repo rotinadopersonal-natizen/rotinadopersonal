@@ -173,6 +173,7 @@ service cloud.firestore {
           && request.resource.data.d is string && request.resource.data.d.size() < 700000 && request.resource.data.d.matches("^data:image/.*");
         allow delete: if true;
       }
+      match /atividades/{id} { allow read: if true; allow delete: if true; allow create, update: if exists(perfilDe(tok)) && request.resource.data.keys().hasOnly(["d", "mod", "min", "kcal", "est", "dif", "med", "km", "nota", "peso", "at"]) && request.resource.data.d is string && request.resource.data.d.size() == 10 && request.resource.data.mod is string && request.resource.data.mod.size() <= 40 && request.resource.data.min is number && request.resource.data.min > 0 && request.resource.data.min <= 1440 && request.resource.data.kcal is number && request.resource.data.kcal >= 0 && request.resource.data.kcal <= 10000 && (!("nota" in request.resource.data) || request.resource.data.nota.size() <= 200); }
       match /videos/{id} {
         allow read: if true;
         allow create: if exists(perfilDe(tok)) && request.resource.data.keys().hasOnly(["k", "nome", "tam", "at"])
