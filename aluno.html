@@ -55,6 +55,10 @@ textarea.inp{min-height:90px;resize:vertical}
 
 /* ---------- Modelos do perfil ---------- */
 .cfgr{margin:0 0 10px}
+.verb{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;background:var(--accent);color:var(--accent-fg);padding:8px 10px;border-radius:12px;margin:0 0 10px;font-weight:700;font-size:14px}
+.verb .btn{background:var(--surface);color:var(--fg);border-color:var(--surface)}
+body.ver .tabs{top:52px}
+.vtx{margin:4px 0 12px;white-space:pre-wrap;line-height:1.5}.vtl{font-weight:800;margin:10px 0 2px}
 .mods{display:grid;gap:10px;margin:0 0 14px}
 .mod{all:unset;cursor:pointer;display:grid;grid-template-columns:84px 1fr;gap:12px;align-items:center;padding:10px;border-radius:14px;border:2px solid var(--line);background:var(--surface);text-align:left}
 .mod.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
@@ -115,7 +119,8 @@ body.m-revista{--bg:#F4F4F2;--surface:#FFFFFF;--fg:#111;--muted:#6B6B6B;--line:#
 const ROBO="https://rotina-whatsapp.rotinadopersonal.workers.dev";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const tok=decodeURIComponent((location.hash||"").slice(1)).trim();
+const HSH=decodeURIComponent((location.hash||"").slice(1)).trim(), tok=HSH.split("/")[0].trim();
+let VER=/\/ver$/.test(HSH); /* VER = visão do aluno (só ver, sem editar) */
 const MODS=[["classico","Clássico","Claro, simples e acolhedor","cl"],["atleta","Atleta","Escuro, com capa da sua última foto e seus números em destaque","at"],["revista","Revista","Você na capa de uma revista, com o seu objetivo como manchete","rv"]];
 const CORES=["#E8B931","#D7263D","#2F6FEB","#1FA45B","#E0559B","#7B4BE0","#FF7A1A"];
 function modeloDe(){ const [m,c]=String(P&&P.modelo||"").split(":"); return {m:MODS.some(x=>x[0]===m)?m:"classico",c:CORES.includes(c)?c:""}; }
@@ -134,12 +139,13 @@ function erro(e){ const m=String(e&&(e.code||e.message)||""); if(/permission|ins
 
 function render(){ const A=$("#app"); if(!P){ return; }
   const info=P.info||{};
-  const M=modeloDe(); document.body.className=M.m==="classico"?"":"m-"+M.m; if(M.c) document.body.style.setProperty("--ac",M.c); else document.body.style.removeProperty("--ac");
+  const M=modeloDe(); document.body.className=(M.m==="classico"?"":"m-"+M.m)+(VER?" ver":""); if(M.c) document.body.style.setProperty("--ac",M.c); else document.body.style.removeProperty("--ac");
   const ym=new Date().toISOString().slice(0,7), kgMes=SES.filter(x=>String(x.d).startsWith(ym)).reduce((t,x)=>t+(+x.t||0),0);
   const stats=`<div class="stats"><div><b>${SES.length}</b><span>treinos</span></div><div><b>${kgMes>=1000?nf(Math.round(kgMes/100)/10)+" t":nf(kgMes)+" kg"}</b><span>no mês</span></div><div><b>${FOTOS.length}</b><span>fotos</span></div></div>`;
   const capa=(FOTOS[0]&&FOTOS[0].d)||P.foto||"", nome=esc(P.nome||P.aluno||"Meu perfil"), avImg=P.foto?`<img src="${esc(P.foto)}" alt="Foto de ${esc(P.aluno)}">`:"🙂";
-  const btnFoto=`<button class="btn s" data-av>📷 ${P.foto?"Trocar foto":"Colocar foto"}</button>`, btnTreino=P.treinoTok?`<a class="btn p" href="treino.html#${encodeURIComponent(P.treinoTok)}">🏋️ Abrir o treino de hoje</a>`:"";
-  const cfg=`<div class="row cfgr"><button class="btn s" data-cfg>🎨 Personalizar meu perfil</button></div>`;
+  const btnFoto=VER?"":`<button class="btn s" data-av>📷 ${P.foto?"Trocar foto":"Colocar foto"}</button>`, btnTreino=P.treinoTok?`<a class="btn p" href="treino.html#${encodeURIComponent(P.treinoTok)}">🏋️ Abrir o treino de hoje</a>`:"";
+  const cfg=VER?`<div class="verb">👁 Visão do aluno (só para ver)<button class="btn s" data-ver="0">✏️ Voltar a editar</button></div>`:`<div class="row cfgr"><button class="btn p" data-cfg>🎨 Escolher modelo do perfil</button><button class="btn s" data-ver="1">👁 Visão do aluno</button></div>`;
+  document.body.classList.toggle("ver",VER);
   let head;
   if(M.m==="atleta") head=cfg+`<div class="at-cap" style="${capa?`background-image:url('${esc(capa)}')`:""}"><div class="at-in"><div class="at-av">${avImg}</div><div><h1 class="at-nm">${nome}</h1>${info.objetivo?`<span class="at-ob">${esc(info.objetivo)}</span>`:""}</div></div></div>
     ${stats}${FOTOS.length>1?`<div class="at-str">${FOTOS.slice(0,8).map(f=>`<img src="${esc(f.d)}" alt="" loading="lazy">`).join("")}</div>`:""}
@@ -149,21 +155,23 @@ function render(){ const A=$("#app"); if(!P){ return; }
     <div class="rv-ft" style="${capa?`background-image:url('${esc(capa)}')`:""}">${capa?"":`<div class="ph">🙂</div>`}<div class="rv-tx"><h1>${nome}</h1>${info.objetivo?`<p>Objetivo: <em>${esc(info.objetivo)}</em></p>`:""}${P.profNome?`<p style="font-weight:500;font-size:13px">com ${esc(P.profNome)}</p>`:""}</div></div></div>
     ${stats}<div class="row" style="margin-top:12px">${btnFoto}${btnTreino}</div>`; }
   else head=cfg+`<div class="hd"><div class="av">${P.foto?`<img src="${esc(P.foto)}" alt="Foto de ${esc(P.aluno)}">`:"🙂"}</div>
-    <div class="row" style="margin-top:8px"><button class="btn s" data-av>📷 ${P.foto?"Trocar foto":"Colocar foto"}</button></div>
+    ${VER?"":`<div class="row" style="margin-top:8px"><button class="btn s" data-av>📷 ${P.foto?"Trocar foto":"Colocar foto"}</button></div>`}
     <h1>${esc(P.nome||P.aluno||"Meu perfil")}</h1>${P.profNome?`<p class="sub">Professor(a): ${esc(P.profNome)}</p>`:""}
     ${P.treinoTok?`<div class="row"><a class="btn p" href="treino.html#${encodeURIComponent(P.treinoTok)}">🏋️ Abrir o treino de hoje</a></div>`:""}</div>`;
   const tabs=[["perfil","🙂 Sobre mim"],["fotos","📷 Fotos"],["videos","🎬 Vídeos"],["treinos","🏋️ Treinos"],["rel","📊 Relatórios"]];
   let body="";
-  if(aba==="perfil") body=`<div class="card"><h2>Sobre mim</h2>
+  if(aba==="perfil"&&VER){ const it=[["Meu objetivo",info.objetivo],["Sobre mim",info.sobre],["Saúde e cuidados",info.saude],["Instagram",info.instagram]].filter(x=>String(x[1]||"").trim());
+    body=`<div class="card"><h2>Sobre mim</h2>${it.length?it.map(([l,v])=>`<p class="vtl">${l}</p><p class="vtx">${esc(v)}</p>`).join(""):`<p class="vazio">Ainda não preenchido.</p>`}</div>`; }
+  else if(aba==="perfil") body=`<div class="card"><h2>Sobre mim</h2>
     <label for="iObj">Meu objetivo</label><input class="inp" id="iObj" maxlength="200" value="${esc(info.objetivo||"")}" placeholder="Ex.: ganhar força, perder gordura, correr 5 km">
     <label for="iSob">Sobre mim</label><textarea class="inp" id="iSob" maxlength="1500" placeholder="Conte o que quiser: rotina, gostos, o que te motiva…">${esc(info.sobre||"")}</textarea>
     <label for="iSau">Saúde e cuidados</label><textarea class="inp" id="iSau" maxlength="800" placeholder="Ex.: dor no joelho, cirurgia, remédio que usa">${esc(info.saude||"")}</textarea>
     <label for="iIg">Instagram</label><input class="inp" id="iIg" maxlength="60" value="${esc(info.instagram||"")}" placeholder="@seuperfil">
     <div class="row" style="margin-top:14px"><button class="btn p" data-salvar>💾 Salvar</button></div></div>`;
-  if(aba==="fotos") body=`<div class="card"><h2>Minhas fotos</h2><div class="row" style="margin-bottom:10px"><button class="btn p" data-addfoto>➕ Adicionar foto</button></div>
+  if(aba==="fotos") body=`<div class="card"><h2>Minhas fotos</h2>${VER?"":`<div class="row" style="margin-bottom:10px"><button class="btn p" data-addfoto>➕ Adicionar foto</button></div>`}
     ${FOTOS.length?`<div class="fotos">${FOTOS.map(f=>`<button data-vfoto="${esc(f.id)}"><img src="${esc(f.d)}" alt="Foto" loading="lazy"></button>`).join("")}</div>`:`<p class="vazio">Ainda sem fotos. Coloque fotos para acompanhar a sua evolução.</p>`}</div>`;
-  if(aba==="videos") body=`<div class="card"><h2>Meus vídeos</h2><div class="row" style="margin-bottom:10px"><button class="btn p" data-addvid>➕ Adicionar vídeo</button></div>
-    ${VIDS.length? VIDS.map(v=>`<div class="vid"><video src="${ROBO}/video/${encodeURIComponent(v.k)}" controls playsinline preload="metadata"></video><small>${esc(v.nome||"")} ${v.at?"· "+new Date(v.at).toLocaleDateString("pt-BR"):""}</small><button class="btn s" data-delvid="${esc(v.id)}">🗑 Apagar</button></div>`).join("") : `<p class="vazio">Ainda sem vídeos. Grave a execução de um exercício e coloque aqui (até 100 MB).</p>`}</div>`;
+  if(aba==="videos") body=`<div class="card"><h2>Meus vídeos</h2>${VER?"":`<div class="row" style="margin-bottom:10px"><button class="btn p" data-addvid>➕ Adicionar vídeo</button></div>`}
+    ${VIDS.length? VIDS.map(v=>`<div class="vid"><video src="${ROBO}/video/${encodeURIComponent(v.k)}" controls playsinline preload="metadata"></video><small>${esc(v.nome||"")} ${v.at?"· "+new Date(v.at).toLocaleDateString("pt-BR"):""}</small>${VER?"":`<button class="btn s" data-delvid="${esc(v.id)}">🗑 Apagar</button>`}</div>`).join("") : `<p class="vazio">Ainda sem vídeos. Grave a execução de um exercício e coloque aqui (até 100 MB).</p>`}</div>`;
   if(aba==="treinos") body=`<div class="card"><h2>Meus treinos</h2>${SES.length? SES.map(s=>`<div class="ses"><b>${fd(s.d)}</b> ${s.t?`<span class="t">· ${nf(s.t)} kg levantados</span>`:""}${s.cmin?` <span class="t">· ${s.cmin} min de cardio</span>`:""}
     ${(s.ex||[]).map(x=>`<div class="ex ${x.sub?"sb":""}"><span>${x.sub?"↳ ":""}${esc(x.n)}</span><span>${x.s&&x.r?`${x.s}×${x.r}`:x.r?`${x.r} rep.`:""}${x.c?` · ${kg(x.c)}`:""}</span></div>`).join("")}</div>`).join("") : `<p class="vazio">Os seus treinos aparecem aqui sozinhos, depois de cada aula.</p>`}</div>`;
   if(aba==="rel"){ if(relI>=REL.length) relI=0; const r=REL[relI]; body=`<div class="card"><h2>Relatórios do mês</h2>${REL.length?`<div class="relsel">${REL.map((x,i)=>{ const [y,m]=x.ym.split("-").map(Number); return `<button class="btn s ${i===relI?"p":""}" data-rel="${i}">${MS[m-1]} ${y}</button>`; }).join("")}</div><div class="relw">${r.h}</div>` : `<p class="vazio">O relatório do mês aparece aqui sozinho.</p>`}</div>`; }
@@ -183,6 +191,7 @@ async function carregar(){
 }
 
 document.addEventListener("click",async e=>{ const t=e.target;
+  const vr=t.closest("[data-ver]"); if(vr){ VER=vr.dataset.ver==="1"; history.replaceState(null,"","#"+encodeURIComponent(tok)+(VER?"/ver":"")); render(); scrollTo(0,0); return; }
   const ab=t.closest("[data-aba]"); if(ab){ aba=ab.dataset.aba; render(); return; }
   const rl=t.closest("[data-rel]"); if(rl){ relI=+rl.dataset.rel; render(); return; }
   if(t.closest("[data-cfg]")){ const M=modeloDe(); let m=M.m, c=M.c;
@@ -197,8 +206,8 @@ document.addEventListener("click",async e=>{ const t=e.target;
   if(t.closest("[data-addvid]")){ $("#inVid").click(); return; }
   if(t.closest("[data-salvar]")){ const b=t.closest("[data-salvar]"); const info={objetivo:$("#iObj").value.trim().slice(0,200),sobre:$("#iSob").value.trim().slice(0,1500),saude:$("#iSau").value.trim().slice(0,800),instagram:$("#iIg").value.trim().slice(0,60)};
     b.disabled=true; try{ await ref.update({info,alAt:new Date().toISOString()}); P.info=info; toast("Salvo ✓"); }catch(er){ toast(erro(er),4000); } b.disabled=false; return; }
-  const vf=t.closest("[data-vfoto]"); if(vf){ const f=FOTOS.find(x=>x.id===vf.dataset.vfoto); if(!f) return; const o=pop(`<img src="${esc(f.d)}" alt="Foto"><p>${f.at?new Date(f.at).toLocaleDateString("pt-BR"):""}</p><div class="row"><button class="btn" data-fechar>Fechar</button><button class="btn dg" data-del>🗑 Apagar</button></div>`);
-    o.querySelector("[data-del]").onclick=()=>{ o.remove(); confirma("<p>Confirma apagar esta foto?</p>","Apagar",async()=>{ try{ await ref.collection("fotos").doc(f.id).delete(); toast("Foto apagada"); }catch(er){ toast(erro(er),4000); } }); }; return; }
+  const vf=t.closest("[data-vfoto]"); if(vf){ const f=FOTOS.find(x=>x.id===vf.dataset.vfoto); if(!f) return; const o=pop(`<img src="${esc(f.d)}" alt="Foto"><p>${f.at?new Date(f.at).toLocaleDateString("pt-BR"):""}</p><div class="row"><button class="btn" data-fechar>Fechar</button>${VER?"":`<button class="btn dg" data-del>🗑 Apagar</button>`}</div>`);
+    if(!VER) o.querySelector("[data-del]").onclick=()=>{ o.remove(); confirma("<p>Confirma apagar esta foto?</p>","Apagar",async()=>{ try{ await ref.collection("fotos").doc(f.id).delete(); toast("Foto apagada"); }catch(er){ toast(erro(er),4000); } }); }; return; }
   const dv=t.closest("[data-delvid]"); if(dv){ const v=VIDS.find(x=>x.id===dv.dataset.delvid); if(!v) return; confirma("<p>Confirma apagar este vídeo?</p>","Apagar",async()=>{ try{ await ref.collection("videos").doc(v.id).delete(); fetch(ROBO+"/video?tok="+encodeURIComponent(tok)+"&k="+encodeURIComponent(v.k),{method:"DELETE"}).catch(()=>{}); toast("Vídeo apagado"); }catch(er){ toast(erro(er),4000); } }); return; }
 });
 $("#inAv").addEventListener("change",async e=>{ const f=e.target.files[0]; e.target.value=""; if(!f) return; try{ const d=await reduz(f,500,0.8); confirma(`<img src="${d}" alt="Nova foto" style="width:160px;height:160px;object-fit:cover;border-radius:50%"><p>Confirma usar esta foto no perfil?</p>`,"Usar foto",async()=>{ try{ await ref.update({foto:d,alAt:new Date().toISOString()}); P.foto=d; render(); toast("Foto do perfil trocada ✓"); }catch(er){ toast(erro(er),4000); } }); }catch(er){ toast(er.message||"Não consegui abrir esta foto",4000); } });
