@@ -119,6 +119,12 @@ nav.tabs button.on{color:#3b2f00;background:#FFD84D;border-radius:12px;margin:6p
 .pg-top{padding:10px 14px;background:var(--surface2)}.pg-r{display:flex;align-items:center;gap:8px;padding:8px 14px;border-top:1px solid var(--line)}.pg-r.on{background:var(--accent-soft)}
 .pg-r input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent);flex:none}.pg-n{flex:1;min-width:0}.pg-v{width:100px!important;flex:none;margin:0!important;text-align:right}
 .pg-sec{padding:12px 14px 4px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}.pg-sec.bad{color:var(--bad)}
+#vozBtn{position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9;width:60px;height:60px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-fg);font-size:28px;box-shadow:0 6px 18px rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center}
+#vozBtn.ouvindo{background:#c0392b;color:#fff;animation:vozPulse 1s infinite}
+@keyframes vozPulse{0%{box-shadow:0 0 0 0 rgba(192,57,43,.6)}100%{box-shadow:0 0 0 18px rgba(192,57,43,0)}}
+.natRes{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 10px}
+.natRes span{background:var(--surface2);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:600;text-align:center}
+.natRes b{display:block;font-size:15px}
 #casaUpd small{display:block;font-weight:500}#casaUpd .bt{margin-left:auto;background:#1f6b4f;color:#fff;border-radius:10px;padding:8px 12px;white-space:nowrap}
 .inline-confirm{display:none;gap:6px}.inline-confirm.on{display:inline-flex}
 .edit-box{display:none;margin-top:10px}.edit-box.on{display:block}
@@ -234,10 +240,12 @@ input.mini{font-weight:600;width:100%;margin-top:6px}
   <!-- LANÇAR -->
   <section class="view" id="v-lancar">
     <h2>Lançar</h2>
+    <button type="button" class="btn" id="vozLanc" style="width:100%;margin-bottom:10px;font-size:16px">🎤 Lançar por voz</button>
     <form class="form card" id="fLanc" autocomplete="off">
       <div class="seg" id="lTipo"><button type="button" data-v="gasto" class="on">Gasto</button><button type="button" data-v="entrada">Entrada</button></div>
       <div class="field"><label for="lValor">Valor (R$)</label><input id="lValor" class="money-in" inputmode="decimal" placeholder="0,00" required></div>
       <div class="field"><label>Categoria</label><div class="chips" id="lCat"></div></div>
+      <div class="field" id="lNatBox"><label>Esta saída é</label><div class="seg" id="lNat"><button type="button" data-v="custo">Custo</button><button type="button" data-v="gasto">Gasto</button><button type="button" data-v="trabalho">Trabalho</button></div><p class="note" id="lNatTxt" style="text-align:center"></p></div>
       <div class="field" id="lParaBox" hidden><label>Para quem (educação)</label><div class="chips" id="lPara"></div></div>
       <div class="grid2">
         <div class="field"><label>Quem</label><div class="chips" id="lQuem"><button type="button" data-v="Mailson" class="on">Mailson</button><button type="button" data-v="Pâmala">Pâmala</button></div></div>
@@ -398,6 +406,7 @@ input.mini{font-weight:600;width:100%;margin-top:6px}
     <button data-tab="limites"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span style="line-height:1.05;white-space:nowrap">Limites<br><small style="font-size:.82em">p/ gastos</small></span></button>
   </div>
 </nav>
+<button type="button" id="vozBtn" aria-label="Lançar por voz">🎤</button>
 <input type="file" id="fileIn" accept="image/*,application/pdf" hidden>
 <div class="modal" id="mConta" role="dialog" aria-modal="true"><div class="box">
     <form class="form" id="fConta" autocomplete="off">
@@ -461,6 +470,10 @@ const CATS_G0=["Mercado","Lanche e sorvete","Uber","Farmácia","Pet","Casa e rou
 const ordCat=a=>[...new Set(a)].sort((x,y)=>x.localeCompare(y,"pt-BR"));
 let CATS_G=ordCat(CATS_G0);
 const PESSOAS=["Pâmala","Sophia","Mailson","Baby"];
+const NAT_LBL={custo:"Custo",gasto:"Gasto",trabalho:"Custo do trabalho"};
+const NAT_TXT={custo:"Custo: o que a casa precisa.",gasto:"Gasto: o que dá para cortar.",trabalho:"Custo do trabalho: despesa para trabalhar."};
+const natPadrao=c=>/^(Trabalho|Ferramentas de trabalho)$/.test(c||"")?"trabalho":/^(Lanche e sorvete|Lazer|Datas especiais)$/.test(c||"")?"gasto":"custo";
+const natDe=l=>NAT_LBL[l.nat]?l.nat:natPadrao(l.cat);
 const CATS_E=["Alunos","Salário Pâmala","Extra","Outros"];
 const MESES=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
 const $=s=>document.querySelector(s);
@@ -570,9 +583,10 @@ function renderSteps(){
 function renderLanc(){
   const ls=[...S.lanc].sort((a,b)=>(b.data||"").localeCompare(a.data||"")||((b.criado||0)-(a.criado||0)));
   if(!ls.length){$("#lList").innerHTML=`<div class="empty">Nenhum lançamento em ${monthLabel(S.mes)}. Use o formulário acima para lançar o primeiro gasto.</div>`;return}
-  $("#lList").innerHTML=`<table><thead><tr><th>Data</th><th>Descrição</th><th class="v">Valor</th><th></th></tr></thead><tbody>${ls.map(l=>`<tr>
+  const nt={custo:0,gasto:0,trabalho:0};ls.forEach(l=>{if(l.tipo==="gasto")nt[natDe(l)]+=(+l.valor||0)});
+  $("#lList").innerHTML=`<div class="natRes"><span>Custos<b>${brl(nt.custo)}</b></span><span>Gastos<b>${brl(nt.gasto)}</b></span><span>Custo do trabalho<b>${brl(nt.trabalho)}</b></span></div><table><thead><tr><th>Data</th><th>Descrição</th><th class="v">Valor</th><th></th></tr></thead><tbody>${ls.map(l=>`<tr>
     <td class="num">${(l.data||"").slice(8,10)}/${(l.data||"").slice(5,7)}</td>
-    <td style="min-width:0"><button class="btn ghost" style="padding:0;color:var(--fg);text-align:left;font-weight:600" data-editl="${esc(l.id)}">${esc(l.desc||l.cat)}</button><span class="sub">${esc(l.cat)}${l.para?" · "+esc(l.para):""} · ${esc(l.quem)}${l.tipo==="gasto"?(l.pago===true?' · <b class="pos">pago</b>':' · <b class="neg">a pagar</b>'):""}</span></td>
+    <td style="min-width:0"><button class="btn ghost" style="padding:0;color:var(--fg);text-align:left;font-weight:600" data-editl="${esc(l.id)}">${esc(l.desc||l.cat)}</button><span class="sub">${esc(l.cat)}${l.para?" · "+esc(l.para):""} · ${esc(l.quem)}${l.tipo==="gasto"?" · "+esc(NAT_LBL[natDe(l)]):""}${l.tipo==="gasto"?(l.pago===true?' · <b class="pos">pago</b>':' · <b class="neg">a pagar</b>'):""}</span></td>
     <td class="v ${l.tipo==="entrada"?"pos":""}">${l.tipo==="entrada"?"+":""}${brl(+l.valor)}</td>
     <td class="v">${S.readOnly?"":`<button class="btn ghost" data-delask="${esc(l.id)}" aria-label="Excluir">✕</button><span class="inline-confirm" id="dc-${esc(l.id)}"><button class="btn ghost" data-delno="${esc(l.id)}">Não</button><button class="btn ghost neg" data-del="${esc(l.id)}">Excluir</button></span>`}</td>
   </tr>`).join("")}</tbody></table>`;
@@ -620,11 +634,13 @@ function renderLimites(k){
 const fmtIn=v=>v==null||v===""?"":String(Math.round(+v*100)/100).replace(".",",");
 
 /* ---------- formulário de lançamento ---------- */
+function drawNat(){if(!NAT_LBL[S.nat])S.nat=natPadrao(S.cat);$("#lNatBox").hidden=S.tipo!=="gasto";[...$("#lNat").children].forEach(b=>b.classList.toggle("on",b.dataset.v===S.nat));$("#lNatTxt").textContent=NAT_TXT[S.nat]}
+$("#lNat").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.nat=b.dataset.v;drawNat()});
 function drawCats(){const list=S.tipo==="gasto"?CATS_G:ordCat([...CATS_E,...((S.cfg&&S.cfg.catsE)||[])]);if(!list.includes(S.cat))S.cat=list[0];
-  $("#lCat").innerHTML=list.map(c=>`<button type="button" data-v="${esc(c)}" class="${c===S.cat?"on":""}">${esc(c)}</button>`).join("")+(S.readOnly?"":`<button type="button" data-novacat>+ Nova categoria</button>`);drawPara()}
-$("#lTipo").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.tipo=b.dataset.v;[...$("#lTipo").children].forEach(x=>x.classList.toggle("on",x===b));S.cat=S.tipo==="gasto"?"Mercado":"Alunos";$("#lPagoBox").hidden=S.tipo!=="gasto";drawCats()});
+  $("#lCat").innerHTML=list.map(c=>`<button type="button" data-v="${esc(c)}" class="${c===S.cat?"on":""}">${esc(c)}</button>`).join("")+(S.readOnly?"":`<button type="button" data-novacat>+ Nova categoria</button>`);drawPara();drawNat()}
+$("#lTipo").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.tipo=b.dataset.v;[...$("#lTipo").children].forEach(x=>x.classList.toggle("on",x===b));S.cat=S.tipo==="gasto"?"Mercado":"Alunos";S.nat=natPadrao(S.cat);$("#lPagoBox").hidden=S.tipo!=="gasto";drawCats()});
 S.lPago=true;$("#lPago").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.lPago=b.dataset.v==="1";[...$("#lPago").children].forEach(x=>x.classList.toggle("on",x===b))});
-$("#lCat").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;if(b.hasAttribute("data-novacat")){const c=await novaCat(S.tipo);if(c){S.cat=c}drawCats();return}S.cat=b.dataset.v;drawCats()});
+$("#lCat").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;if(b.hasAttribute("data-novacat")){const c=await novaCat(S.tipo);if(c){S.cat=c;S.nat=natPadrao(c)}drawCats();return}S.cat=b.dataset.v;S.nat=natPadrao(S.cat);drawCats()});
 function novaCat(tipo){return new Promise(res=>{const md=$("#modal");
   $("#mdTit").textContent="Nova categoria";$("#mdBody").innerHTML=`<div class="form"><div class="field"><label for="ncN">Nome da categoria</label><input id="ncN" placeholder="Ex.: Saúde"></div><button type="button" class="btn" id="ncOk">Criar</button></div>`;
   md.classList.add("on");setTimeout(()=>$("#ncN").focus(),50);
@@ -643,11 +659,64 @@ $("#fLanc").addEventListener("submit",async e=>{e.preventDefault();
   const v=parseVal($("#lValor").value);if(!(v>0)){toast("Digite um valor maior que zero");$("#lValor").focus();return}
   if(!S.db){toast("Entre na sua conta para salvar");return}
   const data=$("#lData").value||todayStr;
-  const doc={tipo:S.tipo,valor:Math.round(v*100)/100,cat:S.cat,para:S.tipo==="gasto"&&S.cat==="Educação"?S.para:null,quem:S.quem,data,mes:data.slice(0,7),desc:$("#lDesc").value.trim(),criado:Date.now()};if(S.tipo==="gasto")doc.pago=S.lPago;
+  const doc={tipo:S.tipo,valor:Math.round(v*100)/100,cat:S.cat,para:S.tipo==="gasto"&&S.cat==="Educação"?S.para:null,quem:S.quem,data,mes:data.slice(0,7),desc:$("#lDesc").value.trim(),criado:Date.now()};if(S.tipo==="gasto"){doc.pago=S.lPago;doc.nat=S.nat}
   $("#lSave").disabled=true;
   try{await S.db.collection("lancamentos").add(doc);$("#lValor").value="";$("#lDesc").value="";toast("Lançamento salvo");if(doc.mes!==S.mes){S.mes=doc.mes;subMes()}}
   catch(err){handleWriteErr(err)}finally{$("#lSave").disabled=false}
 });
+
+/* ---------- lançar por voz ---------- */
+const VOZ_G=[["Farmácia",/farmac|remedio|drogaria|droga raia|drogasil/],["Mercado",/mercado|supermercado|feira|sacolao|hortifruti|padaria|acougue/],["Lanche e sorvete",/lanche|sorvete|acai|pizza|hamburguer|ifood|salgado|pastel|lanchonete/],["Uber",/uber|\b99\b|corrida|taxi/],["Pet",/\bpet\b|racao|veterinari|mike|petshop/],["Combustível",/gasolina|combustivel|etanol|alcool|posto|abasteci/],["Ferramentas de trabalho",/ferramenta/],["Trabalho",/trabalho/],["Datas especiais",/aniversario|presente|natal|pascoa|dia das maes|dia dos pais/],["Lazer",/lazer|cinema|passeio|parque|viagem|show/],["Educação",/escola|curso|natacao|bale|faculdade|educacao|material escolar|pos graduacao/],["Investimento",/investiment|investi\b|poupanca|guardei/],["Moradia",/aluguel|moradia|condominio/],["Casa e roupas",/roupa|calcado|sapato|tenis|casa/]];
+const VOZ_E=[["Alunos",/aluno|mensalidade|personal/],["Salário Pâmala",/salario/],["Extra",/extra|bico/]];
+function vozValor(t){const s=t.replace(/r\$\s*/g," ");
+  const num=/(\d{1,3}(?:\.\d{3})+|\d+)(?:[.,](\d{1,2})(?!\d))?(\s*mil\b)?/;
+  let m=s.match(new RegExp(num.source+"\\s*(?:reais|real|conto|pila)"))||s.match(num);if(!m)return NaN;
+  let v=+m[1].replace(/\./g,"")+(m[2]?+(m[2].length===1?m[2]+"0":m[2])/100:0);if(m[3])v*=1000;
+  if(!m[2]){const c=s.match(/e\s+(\d{1,2})\s+centavos/);if(c)v+=+c[1]/100}
+  return Math.round(v*100)/100}
+function vozLer(txt){const t=semAc(txt);
+  const tipo=/\b(recebi|receb\w*|entrada|entrou|ganhei|salario|aluno pagou)\b/.test(t)&&!/\b(paguei|gastei|comprei)\b/.test(t)?"entrada":"gasto";
+  let cat=null;const extras=tipo==="gasto"?((S.cfg&&S.cfg.catsG)||[]):((S.cfg&&S.cfg.catsE)||[]);
+  for(const c of extras){if(t.includes(semAc(c))){cat=c;break}}
+  if(!cat)for(const [c,re] of (tipo==="gasto"?VOZ_G:VOZ_E)){if(re.test(t)){cat=c;break}}
+  if(!cat)cat=tipo==="gasto"?null:"Outros";
+  let nat=cat?natPadrao(cat):"custo";if(/\b(custo do trabalho|pro trabalho|para o trabalho|do trabalho)\b/.test(t))nat="trabalho";else if(/\bcusto\b/.test(t))nat="custo";else if(/superfluo|da pra cortar|desnecessari/.test(t))nat="gasto";
+  const pago=!/(vou pagar|a pagar|pagar depois|nao paguei|ainda nao|fiado)/.test(t);
+  let para=null;if(cat==="Educação"){if(/sophia|sofia|natacao|bale/.test(t))para="Sophia";else if(/pamala|pamela/.test(t))para="Pâmala";else if(/mailson/.test(t))para="Mailson"}
+  return {tipo,valor:vozValor(t),cat,nat,pago,para,txt}}
+function vozPreencher(r){const bt=$('#lTipo [data-v="'+r.tipo+'"]');if(bt)bt.click();
+  if(r.cat){S.cat=r.cat}S.nat=r.tipo==="gasto"?r.nat:S.nat;if(r.para)S.para=r.para;drawCats();S.nat=r.nat;drawNat();
+  const pb=$('#lPago [data-v="'+(r.pago?"1":"0")+'"]');if(pb)pb.click();
+  $("#lValor").value=r.valor>0?fmtIn(r.valor):"";$("#lData").value=todayStr}
+function vozConfirma(r){const md=$("#modal"),g=r.tipo==="gasto";
+  $("#mdTit").textContent="Confirma o lançamento?";
+  $("#mdBody").innerHTML=`<p class="note" style="margin:0 0 10px;text-align:center">Você disse: “${esc(r.txt)}”</p>
+    <div class="sheet" style="padding:10px 12px;text-align:center;line-height:1.7">
+    <div><b>${g?"Saída":"Entrada"}</b> de <b>${brl(r.valor)}</b></div>
+    <div>Categoria: <b>${esc(r.cat)}</b>${r.para?" · "+esc(r.para):""}</div>
+    ${g?`<div>É: <b>${esc(NAT_LBL[r.nat])}</b></div><div>${r.pago?"Já pago":"A pagar"}</div>`:""}
+    <div>Quem: <b>${esc(S.quem)}</b> · Hoje</div></div>
+    <div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="btn ghost" id="vzCor" style="flex:1">Corrigir</button><button type="button" class="btn" id="vzOk" style="flex:1">Sim, lançar</button></div>`;
+  md.classList.add("on");
+  $("#vzOk").onclick=()=>{md.classList.remove("on");vozPreencher(r);$("#fLanc").requestSubmit()};
+  $("#vzCor").onclick=()=>{md.classList.remove("on");vozPreencher(r);go("lancar")}}
+function vozMsg(t){$("#mdTit").textContent="Lançar por voz";$("#mdBody").innerHTML=`<p style="text-align:center;margin:0">${esc(t)}</p>`;$("#modal").classList.add("on")}
+function vozProcessar(txt){const r=vozLer(txt);
+  if(!(r.valor>0)||!r.cat){vozPreencher(r);go("lancar");
+    vozMsg(`Você disse: “${txt}”. ${!(r.valor>0)?"Não entendi o valor":"Não entendi a categoria"}. Já abri o formulário: complete e toque em Salvar. Dica: fale assim — “Gastei 35 reais na farmácia”.`);return}
+  vozConfirma(r)}
+const SRec=window.SpeechRecognition||window.webkitSpeechRecognition;let vozRec=null;
+function vozOuvir(){if(S.readOnly){toast("Você só pode ver este site, não editar");return}
+  if(!S.db){toast("Entre na sua conta para salvar");return}
+  if(!SRec){vozMsg("Este navegador não tem comando de voz. Abra o site pelo Google Chrome. Outra opção: em Lançar, toque no campo Valor e use o 🎤 do teclado.");return}
+  if(vozRec){try{vozRec.stop()}catch(_){}return}
+  const r=new SRec();vozRec=r;r.lang="pt-BR";r.interimResults=false;r.maxAlternatives=3;
+  const bts=[$("#vozBtn"),$("#vozLanc")];bts.forEach(b=>b&&b.classList.add("ouvindo"));$("#vozLanc").textContent="🔴 Ouvindo… fale agora";
+  r.onresult=e=>{const alts=[...e.results[0]].map(a=>a.transcript);vozProcessar(alts.find(a=>/\d/.test(a))||alts[0])};
+  r.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed")vozMsg("O microfone está bloqueado para este site. Toque no cadeado ao lado do endereço do site, em Permissões, e libere o Microfone.");else if(e.error==="no-speech")toast("Não ouvi nada. Toque no 🎤 e fale de novo.");else if(e.error!=="aborted")toast("Não deu para ouvir. Tente de novo.")};
+  r.onend=()=>{vozRec=null;bts.forEach(b=>b&&b.classList.remove("ouvindo"));$("#vozLanc").textContent="🎤 Lançar por voz"};
+  try{r.start()}catch(_){vozRec=null;r.onend()}}
+$("#vozBtn").addEventListener("click",vozOuvir);$("#vozLanc").addEventListener("click",vozOuvir);
 $("#lList").addEventListener("click",async e=>{const t=e.target.closest("button");if(!t)return;
   if(t.dataset.editl){editLanc(S.lanc.find(x=>x.id===t.dataset.editl));return}
   if(t.dataset.delask){document.getElementById("dc-"+t.dataset.delask).classList.add("on");t.hidden=true}
@@ -667,7 +736,7 @@ function catPopup(cat){const md=$("#modal"),k=calc(),lim=((S.cfg&&S.cfg.limites)
     try{await S.db.doc("config/geral").set({limites:lims},{merge:true});md.classList.remove("on");toast("Limite salvo")}catch(err){handleWriteErr(err)}}}
 function editLanc(l){if(!l||S.readOnly)return;const md=$("#modal"),g=l.tipo==="gasto";
   const cats=g?ordCat([...CATS_G,l.cat]):ordCat([...CATS_E,...((S.cfg&&S.cfg.catsE)||[]),l.cat]);
-  let quem=l.quem||"Mailson",pago=l.pago===true;
+  let quem=l.quem||"Mailson",pago=l.pago===true,nat=natDe(l);
   $("#mdTit").textContent=!l.id?"Novo gasto":g?"Editar gasto":"Editar entrada";
   $("#mdBody").innerHTML=`<div class="form">
     <div class="field"><label for="elD">Descrição</label><input id="elD" value="${esc(l.desc||"")}"></div>
@@ -676,18 +745,20 @@ function editLanc(l){if(!l||S.readOnly)return;const md=$("#modal"),g=l.tipo==="g
     <div class="field"><label for="elC">Categoria</label><select id="elC">${cats.map(c=>`<option ${c===l.cat?"selected":""}>${esc(c)}</option>`).join("")}<option value="__nova">+ Nova categoria…</option></select></div>
     <div class="field" id="elPBox" ${l.cat==="Educação"?"":"hidden"}><label for="elP">Para quem</label><select id="elP">${PESSOAS.map(p=>`<option ${p===l.para?"selected":""}>${esc(p)}</option>`).join("")}</select></div>
     <div class="field"><label>Quem</label><div class="seg" id="elQ"><button type="button" data-v="Mailson">Mailson</button><button type="button" data-v="Pâmala">Pâmala</button></div></div>
+    ${g?`<div class="field"><label>Esta saída é</label><div class="seg" id="elN"><button type="button" data-v="custo">Custo</button><button type="button" data-v="gasto">Gasto</button><button type="button" data-v="trabalho">Trabalho</button></div></div>`:""}
     ${g?`<div class="field"><label>Situação</label><div class="seg" id="elS"><button type="button" data-v="0">A pagar</button><button type="button" data-v="1">Pago</button></div></div>`:""}
     <button type="button" class="btn" id="elOk">Salvar</button></div>`;
-  const draw=()=>{[...$("#elQ").children].forEach(b=>b.classList.toggle("on",b.dataset.v===quem));if(g)[...$("#elS").children].forEach(b=>b.classList.toggle("on",(b.dataset.v==="1")===pago))};draw();
+  const draw=()=>{[...$("#elQ").children].forEach(b=>b.classList.toggle("on",b.dataset.v===quem));if(g){[...$("#elS").children].forEach(b=>b.classList.toggle("on",(b.dataset.v==="1")===pago));[...$("#elN").children].forEach(b=>b.classList.toggle("on",b.dataset.v===nat))}};draw();
   md.classList.add("on");
   $("#elQ").onclick=e=>{const b=e.target.closest("button");if(b){quem=b.dataset.v;draw()}};
   if(g)$("#elS").onclick=e=>{const b=e.target.closest("button");if(b){pago=b.dataset.v==="1";draw()}};
+  if(g)$("#elN").onclick=e=>{const b=e.target.closest("button");if(b){nat=b.dataset.v;draw()}};
   $("#elC").onchange=async()=>{const sel=$("#elC");if(sel.value==="__nova"){const keep={d:$("#elD").value,v:$("#elV").value,dt:$("#elDt").value,q:quem,p:pago};const c=await novaCat(l.tipo);
-      editLanc(Object.assign({},l,{desc:keep.d,valor:parseVal(keep.v),data:keep.dt,quem:keep.q,pago:keep.p,cat:c||l.cat}));return}
+      editLanc(Object.assign({},l,{desc:keep.d,valor:parseVal(keep.v),data:keep.dt,quem:keep.q,pago:keep.p,cat:c||l.cat,nat:c?natPadrao(c):nat}));return}
     $("#elPBox").hidden=sel.value!=="Educação"};
   $("#elOk").onclick=async()=>{const v=parseVal($("#elV").value);if(!(v>0)){toast("Digite um valor maior que zero");return}if(!S.db)return;
     const data=$("#elDt").value||l.data||todayStr,cat=$("#elC").value;
-    const upd={desc:$("#elD").value.trim(),valor:Math.round(v*100)/100,data,mes:data.slice(0,7),cat,quem,para:g&&cat==="Educação"?$("#elP").value:null};if(g)upd.pago=pago;
+    const upd={desc:$("#elD").value.trim(),valor:Math.round(v*100)/100,data,mes:data.slice(0,7),cat,quem,para:g&&cat==="Educação"?$("#elP").value:null};if(g){upd.pago=pago;upd.nat=nat}
     try{if(l.id)await S.db.doc("lancamentos/"+l.id).update(upd);else await S.db.collection("lancamentos").add(Object.assign(upd,{tipo:"gasto",pago:pago,criado:Date.now()}));md.classList.remove("on");toast(l.id?"Lançamento atualizado":"Lançamento salvo");if($("#v-historico").classList.contains("on"))histCarregar()}catch(err){handleWriteErr(err)}}}
 
 /* ---------- histórico ---------- */
@@ -1216,7 +1287,7 @@ $("#fRPrev").addEventListener("submit",async e=>{e.preventDefault();if(!S.db)ret
 
 /* ---------- navegação ---------- */
 const TABS=["inicio","lancar","renda","contas","agenda","dividas","historico","limites"];
-function go(t){if(!TABS.includes(t))t="inicio";if(t==="historico"){histCarregar();renderHist()}document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+t));document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));window.scrollTo(0,0);try{localStorage.setItem("fc_tab",t)}catch(_){}}
+function go(t){if(!TABS.includes(t))t="inicio";if(t==="historico"){histCarregar();renderHist()}document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+t));document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));window.scrollTo(0,0);const vb=document.getElementById("vozBtn");if(vb)vb.hidden=t==="lancar";try{localStorage.setItem("fc_tab",t)}catch(_){}}
 document.querySelector("nav.tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(b.dataset.tab)});
 $("#mPrev").addEventListener("click",()=>{S.mes=shiftMonth(S.mes,-1);subMes()});
 $("#mNext").addEventListener("click",()=>{S.mes=shiftMonth(S.mes,1);subMes()});
@@ -1328,8 +1399,8 @@ const RP_OWNER="0HtqKqXRaLN9hQ34QlPmG4nB2fi1", CASA="casa/familia";
 
 <script>
 /* Aviso de atualização do Finanças da Casa */
-window.CASA_VER="2026-11-17a";
-window.CASA_NOV=["Histórico: toquem em várias contas e os resultados vão se juntando embaixo. Toque num resultado para editar ali mesmo (pagamento do mês ou lançamento).","Contas: o botão “📎 Boleto e recibo” embaixo do nome abre uma janela para anexar e ver o boleto e o recibo.","Início, em “ver para onde está indo o dinheiro”: toque num item para editar numa janela. Em Gastos do mês, Educação e Investimento há o botão “+ Novo lançamento”.","A aba Limites agora se chama “Limites para gastos”.","Avisos do Início: toquem no × para fechar. Fica salvo em cada celular, e “Mostrar avisos fechados” traz de volta. Se o valor do aviso mudar, ele aparece de novo.","Contas: o nome da conta agora fica num botão com ✎, para ficar claro que dá para tocar e editar.","Início: toque num aviso de categoria (ex.: “Outros passou do limite”) para ver todos os lançamentos dela no mês. Dá para editar cada um e o limite. O aviso de dívidas atrasadas abre a aba Dívidas.","Lançar: novo “Pago agora?”. Gasto já pago sai como pago; “Não, vou pagar” entra no “Somar para pagar”.","Nova aba Histórico: busquem pelo nome (ex.: Cemig) e aparecem todos os meses dessa conta e os lançamentos com esse nome, pagos e em aberto.","Lançar: nova categoria Moradia, botão “+ Nova categoria” e categorias em ordem alfabética. “Outros” saiu dos gastos.","Toque num lançamento do mês para editar descrição, valor, data, categoria, quem e se já foi pago.","“Somar para pagar” mostra cada gasto marcado como “a pagar”. Ao marcar como pago, ele sai da soma.","“Somar para pagar” agora mostra também as faturas de cartão (como a do Nubank) e os gastos lançados no mês, por categoria. Cada gasto lançado já entra somado; desmarquem o que não for pagar. Atenção: se as compras do cartão já foram lançadas como gasto, marquem a fatura OU os gastos, não os dois.","Contas: toque no nome da conta e abre uma janela para ajustar valor, vencimento e pagamento do mês (paga ou não, data em que pagaram e valor pago com desconto). Ao marcar “Paga”, a data já vem com o dia de hoje.","Renda: o salário da Pâmala pode ser quinzenal. Em “Renda prevista”, marquem “recebe em 2 vezes” e coloquem dia e valor de cada parte. Depois é só tocar em “Recebi” em cada parte.","Conta com mais de um mês em aberto: ao tocar em “Paguei”, marquem quais meses foram pagos (um ou vários).","Nova aba Renda: lancem cada valor que receberem (alunos, salário, extras). O Caixa do mês passa a usar o que foi recebido de verdade.","“Livre para gastar” virou “Caixa do mês”: diminui a cada conta paga e gasto lançado, e mostra o que falta pagar e a sobra prevista.","Novo no Início: “Somar para pagar”. Atrasados primeiro, depois dívidas e o que deixa no negativo (como o cheque especial) e as contas a vencer. Marquem o que vão pagar e digitem outro valor se negociarem.","A aba Contas agora cabe inteira na tela, sem cortar a coluna Situação.","No Início, toque em qualquer item do detalhe para ajustar o valor ali mesmo ou marcar como quitado.","Em Dívida atrasada, marquem só as dívidas que querem somar para ver o total delas.","A aba em que vocês estão fica amarela."];
+window.CASA_VER="2026-12-05a";
+window.CASA_NOV=["Novo botão 🎤 (redondo, no canto da tela, e em Lançar): toque e fale, por exemplo “Gastei 35 reais na farmácia” ou “Recebi 200 de aluno”. Aparece uma janela para confirmar antes de salvar.","Cada saída agora é separada em Custo (o que a casa precisa), Gasto (o que dá para cortar) ou Custo do trabalho. Já vem marcado pela categoria e dá para trocar. Em Lançar aparece o total de cada um no mês.","Histórico: toquem em várias contas e os resultados vão se juntando embaixo. Toque num resultado para editar ali mesmo (pagamento do mês ou lançamento).","Contas: o botão “📎 Boleto e recibo” embaixo do nome abre uma janela para anexar e ver o boleto e o recibo.","Início, em “ver para onde está indo o dinheiro”: toque num item para editar numa janela. Em Gastos do mês, Educação e Investimento há o botão “+ Novo lançamento”.","A aba Limites agora se chama “Limites para gastos”.","Avisos do Início: toquem no × para fechar. Fica salvo em cada celular, e “Mostrar avisos fechados” traz de volta. Se o valor do aviso mudar, ele aparece de novo.","Contas: o nome da conta agora fica num botão com ✎, para ficar claro que dá para tocar e editar.","Início: toque num aviso de categoria (ex.: “Outros passou do limite”) para ver todos os lançamentos dela no mês. Dá para editar cada um e o limite. O aviso de dívidas atrasadas abre a aba Dívidas.","Lançar: novo “Pago agora?”. Gasto já pago sai como pago; “Não, vou pagar” entra no “Somar para pagar”.","Nova aba Histórico: busquem pelo nome (ex.: Cemig) e aparecem todos os meses dessa conta e os lançamentos com esse nome, pagos e em aberto.","Lançar: nova categoria Moradia, botão “+ Nova categoria” e categorias em ordem alfabética. “Outros” saiu dos gastos.","Toque num lançamento do mês para editar descrição, valor, data, categoria, quem e se já foi pago.","“Somar para pagar” mostra cada gasto marcado como “a pagar”. Ao marcar como pago, ele sai da soma.","“Somar para pagar” agora mostra também as faturas de cartão (como a do Nubank) e os gastos lançados no mês, por categoria. Cada gasto lançado já entra somado; desmarquem o que não for pagar. Atenção: se as compras do cartão já foram lançadas como gasto, marquem a fatura OU os gastos, não os dois.","Contas: toque no nome da conta e abre uma janela para ajustar valor, vencimento e pagamento do mês (paga ou não, data em que pagaram e valor pago com desconto). Ao marcar “Paga”, a data já vem com o dia de hoje.","Renda: o salário da Pâmala pode ser quinzenal. Em “Renda prevista”, marquem “recebe em 2 vezes” e coloquem dia e valor de cada parte. Depois é só tocar em “Recebi” em cada parte.","Conta com mais de um mês em aberto: ao tocar em “Paguei”, marquem quais meses foram pagos (um ou vários).","Nova aba Renda: lancem cada valor que receberem (alunos, salário, extras). O Caixa do mês passa a usar o que foi recebido de verdade.","“Livre para gastar” virou “Caixa do mês”: diminui a cada conta paga e gasto lançado, e mostra o que falta pagar e a sobra prevista.","Novo no Início: “Somar para pagar”. Atrasados primeiro, depois dívidas e o que deixa no negativo (como o cheque especial) e as contas a vencer. Marquem o que vão pagar e digitem outro valor se negociarem.","A aba Contas agora cabe inteira na tela, sem cortar a coluna Situação.","No Início, toque em qualquer item do detalhe para ajustar o valor ali mesmo ou marcar como quitado.","Em Dívida atrasada, marquem só as dívidas que querem somar para ver o total delas.","A aba em que vocês estão fica amarela."];
 (function(){
   function popup(){var m=document.getElementById("modal");if(!m)return;
     document.getElementById("mdTit").textContent="Atualização do site";
