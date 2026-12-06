@@ -678,9 +678,13 @@ function vozConta(t){const cs=(S.contas||[]).filter(c=>contaAtiva(c,S.mes));
 const VOZ_NW={zero:0,um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,onze:11,doze:12,treze:13,quatorze:14,catorze:14,quinze:15,dezesseis:16,dezessete:17,dezoito:18,dezenove:19,vinte:20,trinta:30,quarenta:40,cinquenta:50,sessenta:60,setenta:70,oitenta:80,noventa:90,cem:100,cento:100,duzentos:200,trezentos:300,quatrocentos:400,quinhentos:500,seiscentos:600,setecentos:700,oitocentos:800,novecentos:900};
 /* "catorze e setenta e cinco" -> "14 e 75" (o "e" que não emenda o número separa reais de centavos) */
 function vozPalavras(t){const tk=t.split(/\s+/),out=[];let cur=null,pend=false;
-  const fecha=()=>{if(cur!=null)out.push(String(cur));cur=null};
+  const fecha=()=>{if(cur!=null)out.push(cur>=1000?cur.toLocaleString("pt-BR"):String(cur));cur=null};
+  const junta=n=>{const r=cur%1000;if(cur>=1000&&r===0)return n<1000;if(!pend)return false;
+    return (r>0&&r%100===0&&n<100)||(r%10===0&&r%100>=20&&n<10)};
   for(const w of tk){const n=VOZ_NW[w];
-    if(n!=null){if(cur!=null&&pend&&((cur%100===0&&n<100&&cur<1000)||(cur%10===0&&cur%100>=20&&n<10))){cur+=n;pend=false;continue}
+    if(w==="mil"&&(cur==null||cur<1000)){if(cur==null&&/^\d{1,3}$/.test(out[out.length-1]||""))cur=+out.pop();cur=(cur==null?1:cur)*1000;pend=false;continue}
+    if(/^\d{1,3}$/.test(w)&&cur!=null&&cur>=1000&&cur%1000===0&&pend){cur+=+w;pend=false;continue}
+    if(n!=null){if(cur!=null&&junta(n)){cur+=n;pend=false;continue}
       if(cur!=null){fecha();if(pend)out.push("e")}pend=false;cur=n;continue}
     if(w==="e"&&cur!=null&&!pend){pend=true;continue}
     if(cur!=null){fecha();if(pend)out.push("e");pend=false}out.push(w)}
@@ -694,6 +698,8 @@ function vozValor(t){const s=vozPalavras(t.replace(/r\$\s*/g," "));
 /* número colado sem vírgula (ex.: "1475"): pode ter sido "14 e 75" — oferece a outra leitura na confirmação */
 function vozAlt(t,v){const s=vozPalavras(t);if(/\d\s+e\s+\d|[.,]\d|\bmil\b|centavo/.test(s))return null;
   return Number.isInteger(v)&&v>=100&&v<=9999&&new RegExp("\\b"+v+"\\b").test(t)?v/100:null}
+/* 4 dígitos colados sem "mil" nem ponto (ex.: "1475") = o celular engoliu o "e": vira 14,75; a leitura em milhar fica no botão */
+function vozColado(t,v){const a=vozAlt(t,v);if(a==null||v<1000)return {valor:v,alt:a};return {valor:a,alt:v}}
 function vozLer(txt){const t=semAc(txt);
   const tipo=/\b(recebi|receb\w*|entrada|entrou|ganhei|salario|aluno pagou)\b/.test(t)&&!/\b(paguei|gastei|gastou|comprei|investi|apliquei)\b/.test(t)?"entrada":"gasto";
   const VB="\\s+(recebeu|gastou|pagou|investiu|comprou|ganhou|guardou)",quem=new RegExp("\\b(pamala|pamela|pam)"+VB).test(t)?"Pâmala":new RegExp("\\bmailson"+VB).test(t)?"Mailson":null;
@@ -708,8 +714,8 @@ function vozLer(txt){const t=semAc(txt);
   const pago=!/(vou pagar|a pagar|pagar depois|nao paguei|ainda nao|fiado)/.test(t);
   let para=null;if(cat==="Educação"){if(/sophia|sofia|natacao|bale/.test(t))para="Sophia";else if(/pamala|pamela/.test(t))para="Pâmala";else if(/mailson/.test(t))para="Mailson"}
   if(cat==="Moradia"&&!/superfluo|da pra cortar/.test(t))nat="custo";
-  const valor=vozValor(t);
-  return {tipo,valor,alt:vozAlt(t,valor),cat,nat,natFixa:/\bcusto\b|superfluo|da pra cortar|desnecessari/.test(t),pago,para,txt,quem,conta}}
+  const vc0=vozColado(t,vozValor(t));
+  return {tipo,valor:vc0.valor,alt:vc0.alt,cat,nat,natFixa:/\bcusto\b|superfluo|da pra cortar|desnecessari/.test(t),pago,para,txt,quem,conta}}
 function vozPreencher(r){const bt=$('#lTipo [data-v="'+r.tipo+'"]');if(bt)bt.click();
   if(r.cat){S.cat=r.cat}S.nat=r.tipo==="gasto"?r.nat:S.nat;if(r.para)S.para=r.para;drawCats();S.nat=r.nat;drawNat();
   const pb=$('#lPago [data-v="'+(r.pago?"1":"0")+'"]');if(pb)pb.click();
