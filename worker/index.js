@@ -29,6 +29,22 @@ export default {
       try { return await videoRota(req, env, url); }
       catch (e) { return cors(json({ ok: false, erro: String(e.message || e).slice(0, 200) }, 500)); }
     }
+    // Busca de endereço do Deslocamento (Photon/OpenStreetMap), com cache de 1 dia
+    if (url.pathname === "/geo") {
+      const q = (url.searchParams.get("q") || "").slice(0, 200).trim();
+      if (q.length < 3) return cors(json({ features: [] }));
+      const lon = +url.searchParams.get("lon") || -43.94, lat = +url.searchParams.get("lat") || -19.92;
+      const u = "https://photon.komoot.io/api/?limit=8&lang=default&q=" + encodeURIComponent(q) + "&lon=" + lon.toFixed(3) + "&lat=" + lat.toFixed(3);
+      const cache = caches.default, ck = new Request(u);
+      const hit = await cache.match(ck); if (hit) return cors(hit);
+      try {
+        const c = new AbortController(), t = setTimeout(() => c.abort(), 6000);
+        const r = await fetch(u, { signal: c.signal, headers: { "user-agent": "RotinaDoPersonal/1.0 (rotinadopersonal.com.br)" } }); clearTimeout(t);
+        if (!r.ok) return cors(json({ features: [], erro: "photon " + r.status }, 502));
+        const out = new Response(await r.text(), { headers: { "content-type": "application/json", "cache-control": "public, max-age=86400" } });
+        await cache.put(ck, out.clone()); return cors(out);
+      } catch (e) { return cors(json({ features: [], erro: String(e.message || e).slice(0, 100) }, 504)); }
+    }
     if (url.pathname === "/teste-firebase") {
       try {
         const { token, project } = await googleToken(env);
