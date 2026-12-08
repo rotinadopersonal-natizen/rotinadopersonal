@@ -66,7 +66,7 @@ details summary{cursor:pointer;color:var(--gold);font-weight:700;font-size:14px}
   var status=function(c){ var n=dias(c.ultimoAcesso); if(n==null) return ["bad","Sem acesso registrado"]; if(n<=7) return ["ok","Ativo"]; if(n<=21) return ["warn","Esfriando"]; return ["bad","Parado"]; };
   var wa=function(t){ var d=String(t||"").replace(/\D/g,""); if(!d) return ""; if(d.length<=11) d="55"+d; return "https://wa.me/"+d; };
   var ig=function(h){ h=String(h||"").trim(); if(!h) return ""; if(/^https?:/.test(h)) return h; return "https://instagram.com/"+h.replace(/^@/,""); };
-  var VIEW=null, VIEW0=false, VG={}, vgPub=null, L=[], AC={}, CV=[], SG=[], SUP={}, filtro="", ordem="acesso", novoLink=null, meOpen=false, ME=null, meMsgT="";
+  var VIEW=null, VIEW0=false, VG={}, vgPub=null, L=[], AC={}, CV=[], SG=[], SUP={}, filtro="", ordem="acesso", novoLink=null, novaConta=null, meOpen=false, ME=null, meMsgT="";
   var tsMs=function(v){ if(v==null) return null; if(v.toMillis) return v.toMillis(); if(v.seconds!=null) return v.seconds*1000; var t=Date.parse(v); return isNaN(t)?null:t; };
   var dBR=function(ms){ return new Date(ms).toLocaleDateString("pt-BR"); };
   var acInfo=function(uid){ if(uid===ADMIN) return ["ok","Administrador"]; var a=AC[uid]; if(!a) return ["warn","Aguardando liberação"]; if(a.status==="bloqueado") return ["bad","Bloqueado"];
@@ -77,8 +77,9 @@ details summary{cursor:pointer;color:var(--gold);font-weight:700;font-size:14px}
     return fs.doc("acessos/"+uid).set({status:"liberado",validoAte:val,atualizadoEm:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}); }
   function codigo(){ var a="abcdefghjkmnpqrstuvwxyz23456789", r=""; var b=new Uint8Array(8); crypto.getRandomValues(b); for(var i=0;i<8;i++) r+=a[b[i]%a.length]; return r; }
   var linkDe=function(cod){ return location.origin+location.pathname.replace(/admin\.html$/,"")+"?convite="+cod; };
+  var contaTxt=function(c){ return "Olá, "+c.n+"! Criei o seu acesso ao *Rotina do Personal*. 💪\n\nSite: https://rotinadopersonal.com.br\nE-mail: "+c.e+"\nSenha: "+c.s+"\n\n"+(c.d?"Acesso liberado por "+c.d+" dias.":"Acesso liberado.")+" Entre com o e-mail e a senha acima (não use o botão do Google)."; };
   var waTxt=function(cod,dias){ return "Olá! Liberei seu acesso ao *Rotina do Personal*, o sistema de treinos, presença e financeiro para você usar com seus alunos. 💪\n\n"+(+dias?"Você tem *"+dias+" dias* para testar à vontade":"Você pode testar à vontade")+". O sistema está em *fase beta*, então a sua opinião vale muito: dentro do site, toque em *💡 Sugestão ou ideia* (escreva ou fale) e me conte o que achou, o que faltou ou o que poderia ser diferente. Cada sugestão ajuda a deixar o sistema melhor para você e para os colegas.\n\nCrie sua conta por este link (vale para uma pessoa):\n"+linkDe(cod)+"\n\nSe aparecer *Aguardando liberação*, cole este código: *"+cod+"*"; };
-  function render(){ var ae=document.activeElement; if(meOpen&&ae&&ae.tagName==="INPUT"&&/^me/.test(ae.id||"")){ render._late=true; ae.onblur=function(){ if(render._late){ render._late=false; setTimeout(render,50); } }; return; }
+  function render(){ var ae=document.activeElement; if(ae&&(ae.tagName==="INPUT"||ae.tagName==="SELECT")&&((meOpen&&/^me/.test(ae.id||""))||/^ca/.test(ae.id||""))){ render._late=true; ae.onblur=function(){ if(render._late){ render._late=false; setTimeout(render,50); } }; return; }
     var q=filtro.toLowerCase();
     var libF=function(c){ if(c.uid===ADMIN) return false; var a=AC[c.uid]; return !!(a&&a.status==="liberado"&&(tsMs(a.validoAte)==null||tsMs(a.validoAte)>Date.now())); };
     var VF={todos:function(){ return true; },ativos:function(c){ return status(c)[0]==="ok"; },novos:function(c){ var n=dias(c.criadoEm); return n!=null&&n<=30; },lib:libF,pend:pend,alunos:function(c){ return (+c.nAlunos||0)>0; }};
@@ -113,11 +114,19 @@ details summary{cursor:pointer;color:var(--gold);font-weight:700;font-size:14px}
     var nlib=L.filter(libF).length;
     var T=function(k,n,t){ return '<button class="kpi kb'+(VIEW===k?' on':'')+'" data-kf="'+k+'"><b>'+n+'</b><span>'+t+'</span></button>'; };
     var VT={todos:"Personais cadastrados",ativos:"Ativos nos últimos 7 dias",lib:"Com acesso liberado",novos:"Novos (30 dias)",pend:"Aguardando liberação",alunos:"Quem tem alunos cadastrados"};
-    var kpH='<div class="kpis">'+T("todos",L.length,"Personais cadastrados")+T("ativos",at,"Ativos (últimos 7 dias)")+T("lib",nlib,"Com acesso liberado")+T("novos",nov,"Novos (30 dias)")+T("pend",np,"Aguardando liberação")+T("alunos",al,"Alunos cadastrados no total")+T("sug",SG.length,"💡 Sugestões")+T("cvs",CV.length,"📨 Convites")+T("novo","✉️","Criar convite")+'</div>';
+    var kpH='<div class="kpis">'+T("todos",L.length,"Personais cadastrados")+T("ativos",at,"Ativos (últimos 7 dias)")+T("lib",nlib,"Com acesso liberado")+T("novos",nov,"Novos (30 dias)")+T("pend",np,"Aguardando liberação")+T("alunos",al,"Alunos cadastrados no total")+T("sug",SG.length,"💡 Sugestões")+T("cvs",CV.length,"📨 Convites")+T("novo","✉️","Criar convite ou conta")+'</div>';
     var P1=''+
       '<div class="box"><h2>✉️ Criar convite</h2><div class="row"><select id="cvD"><option value="7">7 dias</option><option value="15">15 dias</option><option value="30" selected>30 dias</option><option value="60">60 dias</option><option value="90">90 dias</option><option value="180">6 meses</option><option value="365">1 ano</option><option value="0">Sem prazo</option></select><input id="cvN" placeholder="Para quem (nome do colega)" style="flex:1;min-width:140px"><button class="btn" id="cvGo">Criar convite</button></div>'+
         (novoLink?'<div class="lnk">'+esc(linkDe(novoLink.c))+'</div><div class="row"><button class="btn g" id="cvCp">Copiar link</button><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(waTxt(novoLink.c,novoLink.d))+'" style="text-decoration:none">Enviar no WhatsApp</a></div>':'')+
         '<p class="mut" style="margin:0">Cada link vale para <b>uma</b> pessoa. Quem entrar por ele já fica liberado pelo prazo escolhido.</p>'+
+      '</div>'+
+      '<div class="box"><h2>👤 Criar conta com e-mail e senha</h2><p class="mut" style="margin:0 0 8px">Você cria a conta e manda o acesso pronto. A pessoa já entra liberada.</p>'+
+        '<div class="row"><input id="caN" placeholder="Nome (para quem é)" style="flex:1;min-width:140px" autocomplete="off"></div>'+
+        '<div class="row"><input id="caE" type="email" placeholder="E-mail da pessoa" style="flex:1;min-width:180px" autocomplete="off"></div>'+
+        '<div class="row"><input id="caS" placeholder="Senha (mínimo 6)" style="flex:1;min-width:140px" autocomplete="off"><button class="btn g sm" id="caGer">Gerar senha</button></div>'+
+        '<div class="row"><select id="caD"><option value="7">7 dias</option><option value="15">15 dias</option><option value="30" selected>30 dias</option><option value="60">60 dias</option><option value="90">90 dias</option><option value="180">6 meses</option><option value="365">1 ano</option><option value="0">Sem prazo</option></select><button class="btn" id="caGo">Criar conta</button></div>'+
+        '<p class="mut" id="caMsg" style="margin:6px 0 0"></p>'+
+        (novaConta?'<div class="lnk" style="white-space:pre-wrap">'+esc(contaTxt(novaConta))+'</div><div class="row"><button class="btn g" id="caCp">Copiar acesso</button><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(contaTxt(novaConta))+'" style="text-decoration:none">Enviar no WhatsApp</a></div><p class="mut" style="margin:0">Anote a senha: ela só aparece agora. A pessoa pode trocar depois em “Esqueci minha senha”.</p>':'')+
       '</div>'+
       ''; var P2=''+
       '<div class="box"><h2>💡 Sugestões recebidas ('+SG.length+')</h2>'+(SG.length? SG.slice().sort(function(a,b){ return String(b.em||"").localeCompare(String(a.em||"")); }).map(function(g){ var w=wa(g.telefone);
@@ -153,6 +162,19 @@ details summary{cursor:pointer;color:var(--gold);font-weight:700;font-size:14px}
     (document.getElementById("cvGo")||{}).onclick=function(){ var d=+document.getElementById("cvD").value, n=document.getElementById("cvN").value.trim(), c=codigo(), b=this;
       if(!n){ document.getElementById("cvN").focus(); document.getElementById("cvN").placeholder="Digite o nome para saber para quem enviou"; return; } b.disabled=true;
       fs.doc("convites/"+c).set({dias:d,nome:n,usado:false,criadoEm:firebase.firestore.FieldValue.serverTimestamp()}).then(function(){ novoLink={c:c,d:d}; render(); }).catch(function(e){ alert("Não criou o convite ("+((e&&e.code)||"erro")+"). Confira se as regras novas foram publicadas."); b.disabled=false; }); };
+    var caG=document.getElementById("caGer"); if(caG) caG.onclick=function(){ var A="abcdefghjkmnpqrstuvwxyz23456789", r=""; for(var i=0;i<8;i++) r+=A[Math.floor(Math.random()*A.length)]; document.getElementById("caS").value="Rotina"+r.slice(0,4)+"!"+r.slice(4); };
+    var caB=document.getElementById("caGo"); if(caB) caB.onclick=function(){ var n=document.getElementById("caN").value.trim(), e=document.getElementById("caE").value.trim().toLowerCase(), pw=document.getElementById("caS").value, d=+document.getElementById("caD").value, m=document.getElementById("caMsg"), b=this;
+      if(!n){ m.textContent="Digite o nome."; return; } if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){ m.textContent="Digite um e-mail válido."; return; } if(pw.length<6){ m.textContent="A senha precisa ter pelo menos 6 caracteres."; return; }
+      if(!confirm("Confirma criar a conta de "+n+" ("+e+") com acesso "+(d?"de "+d+" dias":"sem prazo")+"?")) return;
+      b.disabled=true; m.textContent="Criando…";
+      /* uma segunda conexão só para criar a conta: você continua logado no ADM */
+      var sec=firebase.apps.filter(function(a){ return a.name==="criador"; })[0]||firebase.initializeApp(window.RP_FIREBASE,"criador"), sa=sec.auth();
+      sa.setPersistence(firebase.auth.Auth.Persistence.NONE).then(function(){ return sa.createUserWithEmailAndPassword(e,pw); }).then(function(cr){ var uid=cr.user.uid;
+        return fs.doc("acessos/"+uid).set({status:"liberado",validoAte:d>0?firebase.firestore.Timestamp.fromMillis(Date.now()+d*864e5):null,nome:n,email:e,criadoPeloAdm:true,criadoEm:firebase.firestore.FieldValue.serverTimestamp()}).then(function(){ return sa.signOut(); }); })
+        .then(function(){ novaConta={n:n,e:e,s:pw,d:d}; m.textContent=""; render(); })
+        .catch(function(x){ b.disabled=false; try{ sa.signOut(); }catch(_){}
+          m.textContent= x&&x.code==="auth/email-already-in-use"? "Esse e-mail já tem conta. Peça para a pessoa entrar, ou use “Esqueci minha senha”." : x&&x.code==="auth/invalid-email"? "E-mail inválido." : x&&x.code==="auth/weak-password"? "Senha fraca: use pelo menos 6 caracteres." : x&&x.code==="permission-denied"? "A conta foi criada, mas não consegui liberar o acesso. Libere pela lista de personais." : "Não deu certo ("+((x&&x.code)||"erro")+")."; }); };
+    var caC=document.getElementById("caCp"); if(caC) caC.onclick=function(){ cp(contaTxt(novaConta),this); };
     var cp=function(t,b){ (navigator.clipboard? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ b.textContent="Copiado ✓"; }).catch(function(){ prompt("Copie:",t); }); };
     var marca=function(id){ fs.doc("convites/"+id).set({enviadoEm:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}).catch(function(){}); };
     var cc=document.getElementById("cvCp"); if(cc) cc.onclick=function(){ cp(linkDe(novoLink.c),this); marca(novoLink.c); };
