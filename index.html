@@ -2454,9 +2454,9 @@ function rpInflate(src){ // raw DEFLATE (RFC 1951) -> Uint8Array
     <p class="rp-sub" id="rpSub2">Treinos, presença e financeiro dos seus alunos.</p>
     <div id="rpForm">
       <label for="rpEmail">E-mail</label>
-      <input id="rpEmail" type="email" autocomplete="email" inputmode="email">
+      <input id="rpEmail" type="email" autocomplete="email" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false">
       <label for="rpPass">Senha</label>
-      <input id="rpPass" type="password" autocomplete="current-password">
+      <input id="rpPass" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false">
       <button class="rp-btn rp-pri" id="rpGo">Entrar</button>
       <div class="rp-row"><button class="rp-link" id="rpToggle">Criar conta</button><button class="rp-link" id="rpForgot">Esqueci a senha</button></div>
       <p class="rp-or">ou</p>
@@ -2567,7 +2567,8 @@ function rpInflate(src){ // raw DEFLATE (RFC 1951) -> Uint8Array
   var $=function(id){ return document.getElementById(id); };
   $("rpToggle").onclick=function(){ creating=!creating; $("rpGo").textContent=creating?"Criar conta":"Entrar"; this.textContent=creating?"Já tenho conta":"Criar conta"; $("rpPass").autocomplete=creating?"new-password":"current-password"; msg(""); };
   $("rpGo").onclick=function(){ var e=$("rpEmail").value.trim(), p=$("rpPass").value; msg("Aguarde…",true);
-    (creating? auth.createUserWithEmailAndPassword(e,p) : auth.signInWithEmailAndPassword(e,p)).catch(function(x){ msg(em(x)); }); };
+    var pt=p.trim(); /* senha colada do WhatsApp costuma vir com espaço ou quebra de linha no fim */
+    (creating? auth.createUserWithEmailAndPassword(e,pt) : auth.signInWithEmailAndPassword(e,p).catch(function(x){ if(pt!==p&&pt&&x&&/invalid-credential|wrong-password/.test(x.code||"")) return auth.signInWithEmailAndPassword(e,pt); throw x; })).catch(function(x){ msg(em(x)); }); };
   $("rpPass").addEventListener("keydown",function(ev){ if(ev.key==="Enter") $("rpGo").click(); });
   $("rpForgot").onclick=function(){ var e=$("rpEmail").value.trim(); if(!e){ msg("Digite seu e-mail acima e toque de novo."); return; }
     auth.sendPasswordResetEmail(e).then(function(){ msg("Enviamos um link para "+e+". Veja também o spam.",true); }).catch(function(x){ msg(em(x)); }); };
