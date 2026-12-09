@@ -13,8 +13,26 @@ jobs:
         env:
           SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: |
-          echo "$SA" > /tmp/sa.json
-          echo '{"firestore":{"rules":"firestore.rules"}}' > firebase.json
-          export GOOGLE_APPLICATION_CREDENTIALS=/tmp/sa.json
-          npx -y firebase-tools@13 deploy --only firestore:rules --project rotina-do-personal --non-interactive
-          rm -f /tmp/sa.json
+          pip install -q google-auth requests
+          python3 - <<'PY'
+          import os, json, requests
+          from google.oauth2 import service_account
+          from google.auth.transport.requests import Request
+          info = json.loads(os.environ["SA"])
+          cr = service_account.Credentials.from_service_account_info(info, scopes=["https://www.googleapis.com/auth/cloud-platform"])
+          cr.refresh(Request())
+          h = {"Authorization": "Bearer " + cr.token}
+          p = info["project_id"]
+          src = open("firestore.rules").read()
+          r = requests.post(f"https://firebaserules.googleapis.com/v1/projects/{p}/rulesets", headers=h,
+                            json={"source": {"files": [{"name": "firestore.rules", "content": src}]}})
+          print("ruleset:", r.status_code, r.text[:600])
+          r.raise_for_status()
+          rs = r.json()["name"]
+          rel = f"projects/{p}/releases/cloud.firestore"
+          r = requests.patch(f"https://firebaserules.googleapis.com/v1/{rel}", headers=h,
+                             json={"release": {"name": rel, "rulesetName": rs}})
+          print("release:", r.status_code, r.text[:600])
+          r.raise_for_status()
+          print("OK: regras publicadas")
+          PY
