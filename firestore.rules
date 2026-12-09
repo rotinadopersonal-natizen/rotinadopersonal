@@ -1,8 +1,13 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function isAdmin() {
+    function isDono() {
       return request.auth != null && request.auth.uid == "0HtqKqXRaLN9hQ34QlPmG4nB2fi1";
+    }
+    // Sócia (Ananda): mesmo acesso do dono, menos o Finanças da Casa
+    function isAdmin() {
+      return isDono() || (request.auth != null && request.auth.token.email != null
+        && request.auth.token.email.lower() in ["anandatreinadora@gmail.com"]);
     }
     function acessoOk(uid) {
       return exists(/databases/$(database)/documents/acessos/$(uid))
@@ -143,11 +148,11 @@ service cloud.firestore {
         && request.auth.token.email.lower() in get(/databases/$(database)/documents/casa/$(casaId)).data.membros;
     }
     match /casa/{casaId} {
-      allow read: if isAdmin() || membroCasa(casaId);
-      allow write: if isAdmin();
+      allow read: if isDono() || membroCasa(casaId);
+      allow write: if isDono();
     }
     match /casa/{casaId}/{col}/{docId} {
-      allow read, write: if isAdmin() || membroCasa(casaId);
+      allow read, write: if isDono() || membroCasa(casaId);
     }
     // Perfil do aluno (aluno.html#código): quem tem o link vê; o professor dono cria e atualiza;
     // o aluno (pelo link) muda só a foto e as informações dele, e coloca/apaga fotos e vídeos

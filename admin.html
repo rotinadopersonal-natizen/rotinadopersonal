@@ -55,7 +55,9 @@ details summary{cursor:pointer;color:var(--gold);font-weight:700;font-size:14px}
 </div>
 <script>
 (function(){
-  var ADMIN="0HtqKqXRaLN9hQ34QlPmG4nB2fi1";
+  var ADMIN="0HtqKqXRaLN9hQ34QlPmG4nB2fi1", SOCIOS=["anandatreinadora@gmail.com"];
+  var isAdm=function(u){ return !!u&&(u.uid===ADMIN||SOCIOS.indexOf(String(u.email||"").toLowerCase())>=0); };
+  var socio=function(c){ return !!c&&SOCIOS.indexOf(String(c.email||"").toLowerCase())>=0; };
   var app=document.getElementById("app");
   var esc=function(t){ return String(t==null?"":t).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
   if(!window.RP_FIREBASE||!window.firebase){ app.innerHTML='<p class="msg">Sistema em manutenção.</p>'; return; }
@@ -141,7 +143,7 @@ details summary{cursor:pointer;color:var(--gold);font-weight:700;font-size:14px}
         return '<div class="it"><div class="top"><span class="nm">'+esc(c.nome||"(sem nome)")+'</span><span class="tag '+st[0]+'">'+st[1]+'</span></div>'+
           '<div class="mut">'+esc(c.email||"")+(c.emailContato?' · contato: '+esc(c.emailContato):'')+'</div>'+
           '<div class="mut">Cadastro: '+dt(c.criadoEm)+' · Último acesso: '+quando(c.ultimoAcesso)+(c.nAlunos!=null?' · '+c.nAlunos+' aluno(s)':'')+'</div>'+
-          '<div class="ac '+acInfo(c.uid)[0]+'">🔑 '+esc(acInfo(c.uid)[1])+'</div>'+(c.uid===ADMIN?'':'<div class="acs"><button class="btn sm" data-lib="'+c.uid+'|30">+30 dias</button><button class="btn sm" data-lib="'+c.uid+'|90">+90 dias</button><button class="btn sm" data-lib="'+c.uid+'|365">+1 ano</button><button class="btn g sm" data-lib="'+c.uid+'|0">Sem prazo</button>'+((AC[c.uid]||{}).status==="bloqueado"?'':'<button class="btn red sm" data-blq="'+c.uid+'">Bloquear</button>')+(c.email?'<button class="btn g sm" data-rst="'+esc(c.email)+'">🔒 Mandar link de nova senha</button>':'')+'</div>')+
+          '<div class="ac '+(socio(c)?'ok':acInfo(c.uid)[0])+'">🔑 '+esc(socio(c)?'Sócia (administradora)':acInfo(c.uid)[1])+'</div>'+(c.uid===ADMIN||socio(c)?'':'<div class="acs"><button class="btn sm" data-lib="'+c.uid+'|30">+30 dias</button><button class="btn sm" data-lib="'+c.uid+'|90">+90 dias</button><button class="btn sm" data-lib="'+c.uid+'|365">+1 ano</button><button class="btn g sm" data-lib="'+c.uid+'|0">Sem prazo</button>'+((AC[c.uid]||{}).status==="bloqueado"?'':'<button class="btn red sm" data-blq="'+c.uid+'">Bloquear</button>')+(c.email?'<button class="btn g sm" data-rst="'+esc(c.email)+'">🔒 Mandar link de nova senha</button>':'')+'</div>')+
           '<div class="links">'+(w?'<a href="'+w+'" target="_blank" rel="noopener">💬 '+esc(c.telefone)+'</a>':'')+(i?'<a href="'+esc(i)+'" target="_blank" rel="noopener">📷 '+esc(r.instagram)+'</a>':'')+(r.tiktok?'<span class="mut">TikTok: '+esc(r.tiktok)+'</span>':'')+(r.facebook?'<span class="mut">Facebook: '+esc(r.facebook)+'</span>':'')+(r.site?'<span class="mut">'+esc(r.site)+'</span>':'')+'</div></div>'; }).join("") : '<p class="msg">Nenhum cadastro encontrado.</p>')+'</div>';
     app.innerHTML=meH+vgH+kpH+(VIEW==="novo"?P1:VIEW==="sug"?P2:VIEW==="cvs"?P3:VIEW?P4:'<p class="mut" style="text-align:center">Toque num quadro acima para ver a lista.</p>')+'<div class="row" style="justify-content:center;margin-top:18px"><button class="btn g" id="out">Sair</button></div>';
     app.querySelectorAll("[data-kf]").forEach(function(b){ b.onclick=function(){ VIEW= VIEW===b.dataset.kf? null : b.dataset.kf; filtro=""; render(); var t=app.querySelector(".kpis"); if(t) setTimeout(function(){ t.scrollIntoView({block:"start",behavior:"smooth"}); },30); }; });
@@ -193,7 +195,7 @@ details summary{cursor:pointer;color:var(--gold);font-weight:700;font-size:14px}
   }
   auth.onAuthStateChanged(function(u){
     if(!u){ app.innerHTML='<div class="login"><p class="mut">Entre primeiro no sistema com a conta de administrador.</p><a class="btn" href="./" style="display:inline-block;text-decoration:none">Ir para o login</a></div>'; return; }
-    if(u.uid!==ADMIN){ app.innerHTML='<p class="msg">Esta página é só para o administrador.</p>'; return; }
+    if(!isAdm(u)){ app.innerHTML='<p class="msg">Esta página é só para o administrador.</p>'; return; }
     ME=u; fs.doc("publico/vagas").onSnapshot(function(d){ VG=Object.assign({_ok:true},d.exists? d.data() : {}); if(L.length) render(); },function(){ VG={}; });
     fs.doc("config/suporte").onSnapshot(function(d){ SUP=d.exists? d.data() : {}; if(L.length) render(); },function(){});
     fs.collection("acessos").onSnapshot(function(qs){ AC={}; qs.docs.forEach(function(d){ AC[d.id]=d.data(); }); if(L.length) render(); },function(){});

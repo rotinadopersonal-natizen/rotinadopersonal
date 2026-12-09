@@ -1,0 +1,20 @@
+name: Publicar regras do Firestore
+on:
+  push:
+    branches: [main]
+    paths: ["firestore.rules", ".github/workflows/regras.yml"]
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publicar firestore.rules
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          echo "$SA" > /tmp/sa.json
+          echo '{"firestore":{"rules":"firestore.rules"}}' > firebase.json
+          export GOOGLE_APPLICATION_CREDENTIALS=/tmp/sa.json
+          npx -y firebase-tools@13 deploy --only firestore:rules --project rotina-do-personal --non-interactive
+          rm -f /tmp/sa.json
