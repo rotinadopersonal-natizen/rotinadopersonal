@@ -19,6 +19,9 @@ jobs:
           from google.oauth2 import service_account
           from google.auth.transport.requests import Request
           info = json.loads(os.environ["SA"])
+          import re
+          corpo = re.sub(r"-----[^-]+-----", "", info["private_key"]); corpo = re.sub(r"\s+", "", corpo)
+          info["private_key"] = "-----BEGIN PRIVATE KEY-----\n" + "\n".join(corpo[i:i+64] for i in range(0, len(corpo), 64)) + "\n-----END PRIVATE KEY-----\n"
           cr = service_account.Credentials.from_service_account_info(info, scopes=["https://www.googleapis.com/auth/cloud-platform"])
           cr.refresh(Request())
           h = {"Authorization": "Bearer " + cr.token}
