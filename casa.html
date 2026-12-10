@@ -105,8 +105,8 @@ h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-h) + 14px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:999px;font-weight:600;font-size:14px;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
-nav.tabs .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:1fr 1.45fr 1.3fr 2.45fr;height:var(--nav-h)}
-nav.tabs #maisBtn.on{margin:6px 25%}
+nav.tabs .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr 1.3fr 1fr 1fr;height:var(--nav-h)}
+nav.tabs #maisBtn.on{margin:6px 2px}
 nav.tabs #vozBtn{color:var(--accent);font-size:10px;gap:2px}
 nav.tabs #vozBtn .mic{width:42px;height:42px;margin-top:-16px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 4px 12px rgba(0,0,0,.25);border:3px solid var(--surface)}
 nav.tabs #vozBtn.ouvindo .mic{background:#c0392b;animation:vozPulse 1s infinite}
@@ -137,8 +137,9 @@ nav.tabs button.on{color:#3b2f00;background:#FFD84D;border-radius:12px;margin:6p
 .mais-i{width:100%;display:flex;align-items:center;gap:12px;background:none;border:0;border-top:1px solid var(--line);padding:12px 14px;text-align:left;color:var(--fg)}
 .mais-i:first-child{border-top:0}.mais-i .ic{font-size:20px;width:26px;text-align:center;flex:none}
 .mais-i span{flex:1;min-width:0;font-weight:700}.mais-i small{display:block;font-weight:500;font-size:12px;color:var(--muted)}
+.mais-r{display:flex;justify-content:space-between;gap:10px;padding:11px 14px;border-top:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;color:var(--fg)}.mais-r:first-child{border-top:0}.mais-r small{display:block;color:var(--muted);font-size:12px}
 .mais-i::after{content:"›";font-size:20px;color:var(--muted)}.mais-i.on{background:#FFD84D;color:#3b2f00}.mais-i.on small,.mais-i.on::after{color:#3b2f00}
-#vFil{margin-bottom:10px}
+.natRes span.tap{cursor:pointer}.natRes span.sel{outline:2px solid var(--accent)}#vList table{table-layout:fixed;width:100%}#vList td{overflow-wrap:anywhere}#vList td.v{width:112px;white-space:nowrap}.vsec{padding:10px 12px 4px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
 .inline-confirm{display:none;gap:6px}.inline-confirm.on{display:inline-flex}
 .edit-box{display:none;margin-top:10px}.edit-box.on{display:block}
 .status{font-size:13px;color:var(--muted);text-align:center;padding:8px}
@@ -252,8 +253,7 @@ input.mini{font-weight:600;width:100%;margin-top:6px}
 
   <!-- VER: custos, gastos e entradas -->
   <section class="view" id="v-ver">
-    <h2>Custos, gastos e entradas</h2>
-    <div class="seg" id="vFil"><button type="button" data-v="todos" class="on">Todos</button><button type="button" data-v="custo">Custos</button><button type="button" data-v="gasto">Gastos</button><button type="button" data-v="entrada">Entradas</button></div>
+    <h2 id="vTit">Custos</h2>
     <div class="sheet" id="vList"></div>
   </section>
 
@@ -262,7 +262,8 @@ input.mini{font-weight:600;width:100%;margin-top:6px}
     <h2>Lançar</h2>
     <button type="button" class="btn" id="vozLanc" style="width:100%;margin-bottom:10px;font-size:16px">🎤 Lançar por voz</button>
     <form class="form card" id="fLanc" autocomplete="off">
-      <div class="seg" id="lTipo"><button type="button" data-v="gasto" class="on">Gasto</button><button type="button" data-v="entrada">Entrada</button></div>
+      <div class="seg" id="lTipo"><button type="button" data-v="gasto" class="on">Gasto</button><button type="button" data-v="entrada">Entrada</button><button type="button" data-v="transf">Pix entre nós</button></div>
+      <p class="note" id="lTrTxt" hidden style="text-align:center">Pix de um para o outro: o dinheiro continua no caixa da casa. Fica registrado, mas não conta como entrada nem como gasto. Em “Quem”, marque quem mandou.</p>
       <div class="field"><label for="lValor">Valor (R$)</label><input id="lValor" class="money-in" inputmode="decimal" placeholder="0,00" required></div>
       <div class="field"><label>Categoria</label><div class="chips" id="lCat"></div></div>
       <div class="field" id="lNatBox"><label>Esta saída é</label><div class="seg" id="lNat"><button type="button" data-v="custo">Custo</button><button type="button" data-v="gasto">Gasto</button><button type="button" data-v="trabalho">Trabalho</button></div><p class="note" id="lNatTxt" style="text-align:center"></p></div>
@@ -416,14 +417,21 @@ input.mini{font-weight:600;width:100%;margin-top:6px}
 
 <nav class="tabs" aria-label="Abas">
   <div class="in">
-    <button data-tab="inicio" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Início</button>
-    <button data-tab="ver"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span style="line-height:1.1;text-align:center;white-space:nowrap;font-size:10.5px">Custos, gastos<br>e entradas</span></button>
+    <button data-tab="custos"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Custos</button>
+    <button data-tab="gastos"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h12L22 7H6"/></svg>Gastos</button>
     <button type="button" id="vozBtn" aria-label="Lançar por voz"><span class="mic">🎤</span>Lançamentos</button>
-    <button type="button" id="maisBtn" aria-label="Mais"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Mais</button>
+    <button data-tab="entradas"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9v.01M18 15v.01"/></svg>Entradas</button>
+    <button type="button" id="maisBtn" aria-label="Outros"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Outros</button>
   </div>
 </nav>
-<div class="mais-bg" id="maisBg"><div class="mais" role="dialog" aria-label="Mais">
-  <div class="mais-hd"><div><b>Mais</b><p>Início, Custos/gastos/entradas e o 🎤 ficam na barra. O resto está aqui, separado por assunto.</p></div><button type="button" class="mais-x" id="maisX" aria-label="Fechar">×</button></div>
+<div class="mais-bg" id="maisBg"><div class="mais" role="dialog" aria-label="Outros">
+  <div class="mais-hd"><div><b>Outros</b><p>Contas atrasadas e as outras telas, separadas por assunto.</p></div><button type="button" class="mais-x" id="maisX" aria-label="Fechar">×</button></div>
+  <h3>Contas atrasadas</h3>
+  <div class="mais-g" id="maisAtr"></div>
+  <h3>Telas</h3>
+  <div class="mais-g">
+    <button type="button" class="mais-i" data-mtab="inicio"><b class="ic">🏠</b><span>Início<small>Caixa do mês e avisos</small></span></button>
+  </div>
   <h3>Lançamentos</h3>
   <div class="mais-g">
     <button type="button" class="mais-i" data-mtab="lancar"><b class="ic">➕</b><span>Lançar<small>Gasto ou entrada pelo formulário</small></span></button>
@@ -455,6 +463,7 @@ input.mini{font-weight:600;width:100%;margin-top:6px}
         <div class="field"><label for="ctFim">Última parcela (mês)</label><input id="ctFim" type="month"></div>
         <div class="field"><label for="ctSoma">Entra na soma?</label><select id="ctSoma"><option value="1">Sim</option><option value="0">Não (fatura de cartão)</option></select></div>
       </div>
+      <div class="field" id="ctFixBox" hidden><label>Cobranças fixas neste cartão (todo mês)</label><div id="ctFix"></div><button type="button" class="btn ghost" id="ctFixAdd">+ Adicionar cobrança</button><p class="note" style="margin:4px 0 0">Ex.: taxas de academia. Somam na fatura e contam como custo do trabalho.</p></div>
       <div class="grid2">
         <div class="field"><label for="ctGrupo">Tipo</label><select id="ctGrupo"><option value="casa">Custos de casa</option><option value="educacao">Educação</option><option value="investimento">Investimento</option></select></div>
         <div class="field" id="ctPesBox"><label for="ctPes">Para quem</label><select id="ctPes"><option value="">—</option><option>Pâmala</option><option>Sophia</option><option>Mailson</option><option>Baby</option></select></div>
@@ -540,15 +549,17 @@ function calc(){
   const pagasTot=contasSoma.filter(c=>S.pags[c.id]).reduce((a,c)=>a+(+valorConta(c)||0),0);
   const renda=(+cfg.rendaMailson||0)+rendaPam(cfg);
   const meta=+cfg.metaDividas||0;
-  const livre=renda-contasTot-meta-gastos;
+  const livre=renda-contasTot-meta-gastos-contas.filter(c=>c.soma===false).reduce((a,c)=>a+(c.fixas||[]).reduce((b,f)=>b+(+f.valor||0),0),0);
   /* Caixa: o que sobra de verdade — diminui a cada conta paga e a cada gasto lançado */
   let pagoNoMes=0;Object.values(S.allPags||{}).forEach(p=>{const quando=(p.pagoEm||p.mes||"").slice(0,7);if(quando!==m)return;const c=S.contas.find(x=>x.id===p.contaId);if(c&&c.soma===false)return;pagoNoMes+=+(p.valor!=null?p.valor:(c&&c.valor))||0});
   const aPagar=contasSoma.filter(c=>!S.pags[c.id]).reduce((a,c)=>a+(+valorConta(c)||0),0);
-  const caixa=entradas-pagoNoMes-gastos;
+  const fixasTot=contas.filter(c=>c.soma===false).reduce((a,c)=>a+(c.fixas||[]).reduce((b,f)=>b+(+f.valor||0),0),0);
+  const caixa=entradas-pagoNoMes-gastos-fixasTot;
   const baseRenda=Math.max(renda,entradas);
   const porCat={};S.lanc.filter(l=>l.tipo==="gasto").forEach(l=>{porCat[l.cat]=(porCat[l.cat]||0)+(+l.valor||0)});
-  return {gastos,entradas,contas,contasTot,pagasTot,renda,meta,livre,porCat,caixa,pagoNoMes,aPagar,baseRenda};
+  return {gastos:gastos+fixasTot,fixasTot,entradas,contas,contasTot,pagasTot,renda,meta,livre,porCat,caixa,pagoNoMes,aPagar,baseRenda};
 }
+function valorFat(c){const p=S.pags[c.id];if(p&&p.valor!=null)return +p.valor;return (+c.valor||0)+(c.fixas||[]).reduce((a,f)=>a+(+f.valor||0),0)}
 function valorConta(c){const p=S.pags[c.id];return p&&p.valor!=null?p.valor:c.valor}
 
 function alertas(k){
@@ -578,8 +589,7 @@ function alertas(k){
     if(!ult&&dia>2)out.push(["warn","<b>Nenhum gasto lançado este mês.</b> Sem lançar, o site não consegue avisar vocês de nada."]);
     else if(ult){const d=Math.floor((new Date(todayStr)-new Date(ult))/864e5);if(d>=3)out.push(["warn",`<b>Faz ${d} dias que ninguém lança nada.</b> Lancem os gastos no mesmo dia.`])}
   }
-  const atras=S.dividas.filter(d=>d.status==="atrasada");
-  if(atras.length)out.push(["bad",`<b>${atras.length} dívida${atras.length>1?"s":""} atrasada${atras.length>1?"s":""}</b> somando ${brl0(atras.reduce((a,d)=>a+(+d.saldo||0),0))}. Veja a aba Dívidas.`,null,null,"dividas"]);
+  /* dívida atrasada (BB) saiu do Início: fica em Outros › Contas atrasadas */
   if(!out.length)out.push(["ok","<b>Tudo em dia por enquanto.</b> Continuem lançando todo gasto."]);
   return out;
 }
@@ -597,10 +607,10 @@ function render(){if(S.anxPop)setTimeout(drawAnxPop,0);if($("#v-historico")&&$("
   {const alF=(([t,h,id,cat,tab])=>cat?`<div class="alert ${t} click" role="button" tabindex="0" data-alcat="${esc(cat)}"><div style="flex:1;min-width:0">${h}<span class="sub">Toque para ver e editar os lançamentos</span></div></div>`:tab?`<div class="alert ${t} click" role="button" tabindex="0" data-altab="${tab}"><div style="flex:1;min-width:0">${h}<span class="sub">Toque para abrir</span></div></div>`:id?`<div class="alert ${t} click" role="button" tabindex="0"><div style="flex:1;min-width:0">${h}<span class="sub">${S.readOnly?"":"Toque para marcar como paga"}</span>${S.readOnly?"":`<div class="acts"><button class="mini pri" data-alpago="${esc(id)}">Pago</button><button class="mini" data-alfechar="1">Cancelar</button></div>`}</div></div>`:`<div class="alert ${t}"><div style="flex:1;min-width:0">${h}</div></div>`),alKey=a=>S.mes+"|"+a[1].replace(/<[^>]+>/g,""),fech=alFech();const todos=alertas(k),vis=todos.filter(a=>!fech.includes(alKey(a))),nF=todos.length-vis.length;
   $("#alerts").innerHTML=vis.map(a=>{const h=alF(a);return h.slice(0,-6)+`<button class="al-x" type="button" aria-label="Fechar aviso" data-alx="${esc(alKey(a))}">×</button></div>`}).join("")+(nF?`<button class="al-show" type="button" data-alshow="1">Mostrar ${nF} aviso${nF>1?"s":""} fechado${nF>1?"s":""}</button>`:"")}
   const G=grupos(k);const atr=G.atrasada.tot;
-  $("#hAtr").innerHTML=S.cfg&&atr?`<b class="neg">Atrasado: ${brl0(atr)}</b>`:"";
+  $("#hAtr").innerHTML="";
   $("#hMore").textContent=S.brkOpen?"Fechar detalhe ˄":"Toque para ver onde está indo o dinheiro ›";
   renderBrk(G);
-  renderDirecao();if(typeof renderPerg==="function")renderPerg();renderSteps();renderLanc();renderVer();renderContas(k);renderAtr();renderPag(k);renderRenda(k);renderAgenda();renderDividas();renderLimites(k);
+  renderDirecao();if(typeof renderPerg==="function")renderPerg();renderSteps();renderLanc();renderVer();renderMaisAtr();renderContas(k);renderAtr();renderPag(k);renderRenda(k);renderAgenda();renderDividas();renderLimites(k);
 }
 function renderDirecao(){
   if(S.asking)return;
@@ -625,16 +635,33 @@ function renderLanc(){
     <td class="v">${S.readOnly?"":`<button class="btn ghost" data-delask="${esc(l.id)}" aria-label="Excluir">✕</button><span class="inline-confirm" id="dc-${esc(l.id)}"><button class="btn ghost" data-delno="${esc(l.id)}">Não</button><button class="btn ghost neg" data-del="${esc(l.id)}">Excluir</button></span>`}</td>
   </tr>`).join("")}</tbody></table>`;
 }
-function renderVer(){const el=$("#vList");if(!el)return;const f=S.verFil||"todos";
-  const all=[...S.lanc].sort((a,b)=>(b.data||"").localeCompare(a.data||"")||((b.criado||0)-(a.criado||0)));
-  const t={custo:0,gasto:0,trabalho:0,entrada:0};all.forEach(l=>{const v=+l.valor||0;if(l.tipo==="entrada")t.entrada+=v;else t[natDe(l)]+=v});
-  const ls=all.filter(l=>f==="todos"||(f==="entrada"?l.tipo==="entrada":l.tipo==="gasto"&&(f==="custo"?natDe(l)!=="gasto":natDe(l)==="gasto")));
-  const res=`<div class="natRes"><span>Custos<b>${brl(t.custo)}</b></span><span>Gastos<b>${brl(t.gasto)}</b></span><span>Custo do trabalho<b>${brl(t.trabalho)}</b></span><span>Entradas<b class="pos">${brl(t.entrada)}</b></span></div>`;
-  if(!ls.length){el.innerHTML=res+`<div class="empty">Nada em ${monthLabel(S.mes)}.</div>`;return}
-  el.innerHTML=res+`<table><thead><tr><th>Data</th><th>Descrição</th><th class="v">Valor</th></tr></thead><tbody>${ls.map(l=>`<tr class="it tap" data-editl="${esc(l.id)}">
-    <td class="num">${(l.data||"").slice(8,10)}/${(l.data||"").slice(5,7)}</td>
-    <td style="min-width:0"><b style="font-weight:600">${esc(l.desc||l.cat)}</b><span class="sub">${esc(l.cat)} · ${esc(l.quem)}${l.tipo==="gasto"?" · "+esc(NAT_LBL[natDe(l)]):""}${l.tipo==="gasto"?(l.pago===true?' · <b class="pos">pago</b>':' · <b class="neg">a pagar</b>'):""}</span></td>
-    <td class="v ${l.tipo==="entrada"?"pos":""}">${l.tipo==="entrada"?"+":""}${brl(+l.valor)}</td></tr>`).join("")}</tbody></table>`}
+function fixasMes(k){const out=[];k.contas.filter(c=>c.soma===false).forEach(c=>(c.fixas||[]).forEach(f=>{if(+f.valor>0)out.push({c,nome:f.nome||"Cobrança fixa",valor:+f.valor})}));return out}
+function verItens(f,k){const isCur=S.mes===curMonth,dia=today.getDate(),L=[];const dt=d=>(d||"").slice(8,10)+"/"+(d||"").slice(5,7);
+  if(f==="custos"){
+    k.contas.filter(c=>c.soma!==false).forEach(c=>{const pg=!!S.pags[c.id],venc=!pg&&c.dia&&(S.mes<curMonth||(isCur&&c.dia<dia));
+      L.push({n:c.nome,sub:"Conta"+(c.dia?" · vence dia "+c.dia:"")+(venc?' · <b class="neg">vencida</b>':""),v:+valorConta(c)||0,pago:pg,ord:c.dia||99,at:`data-vconta="${esc(c.id)}"`})});
+    fixasMes(k).forEach(x=>L.push({n:x.nome,sub:"Custo do trabalho · na fatura "+esc(x.c.nome)+(x.c.dia?" · dia "+x.c.dia:""),v:x.valor,pago:!!S.pags[x.c.id],ord:x.c.dia||99,at:`data-vconta="${esc(x.c.id)}"`}));
+    S.lanc.filter(l=>l.tipo==="gasto"&&natDe(l)!=="gasto").forEach(l=>L.push({n:l.desc||l.cat,sub:dt(l.data)+" · "+esc(l.cat)+" · "+esc(NAT_LBL[natDe(l)]),v:+l.valor||0,pago:l.pago===true,ord:+(l.data||"").slice(8,10)||0,at:`data-editl="${esc(l.id)}"`}))}
+  if(f==="gastos")S.lanc.filter(l=>l.tipo==="gasto"&&natDe(l)==="gasto").forEach(l=>L.push({n:l.desc||l.cat,sub:dt(l.data)+" · "+esc(l.cat)+" · "+esc(l.quem),v:+l.valor||0,pago:l.pago===true,ord:+(l.data||"").slice(8,10)||0,at:`data-editl="${esc(l.id)}"`}));
+  return L}
+function renderVer(){const el=$("#vList");if(!el)return;const f=S.verFil||"custos",k=calc();
+  $("#vTit").textContent={custos:"Custos",gastos:"Gastos",entradas:"Entradas"}[f];
+  const t={custo:0,gasto:0,trabalho:0};S.lanc.forEach(l=>{if(l.tipo==="gasto")t[natDe(l)]+=+l.valor||0});
+  k.contas.filter(c=>c.soma!==false).forEach(c=>t.custo+=+valorConta(c)||0);fixasMes(k).forEach(x=>t.trabalho+=x.valor);
+  const ch=(id,lb,v,cl)=>`<span class="tap${f===id?" sel":""}" data-vfil="${id}">${lb}<b class="${cl||""}">${brl(v)}</b></span>`;
+  const res=`<div class="natRes">${ch("custos","Custos",t.custo)}${ch("gastos","Gastos",t.gasto)}${ch("custos","Custo do trabalho",t.trabalho)}${ch("entradas","Entradas",k.entradas,"pos")}</div>`;
+  const row=x=>`<tr class="it tap" ${x.at}><td style="min-width:0"><b style="font-weight:600">${esc(x.n)}</b><span class="sub">${x.sub}</span></td><td class="v ${x.pos?"pos":""}">${x.pos?"+":""}${brl(x.v)}</td></tr>`;
+  const sec=(tit,arr,cls)=>arr.length?`<div class="vsec ${cls||""}">${tit} · ${brl(arr.reduce((a,x)=>a+x.v,0))}</div><table><tbody>${arr.map(row).join("")}</tbody></table>`:"";
+  let body;
+  if(f==="entradas"){const dt=d=>(d||"").slice(8,10)+"/"+(d||"").slice(5,7);
+    const rec=S.lanc.filter(l=>l.tipo==="entrada").sort((a,b)=>(b.data||"").localeCompare(a.data||"")).map(l=>({n:l.desc||l.cat,sub:dt(l.data)+" · "+esc(l.cat)+" · "+esc(l.quem),v:+l.valor||0,pos:1,at:`data-editl="${esc(l.id)}"`}));
+    const falta=Math.max(0,k.renda-k.entradas),tr=S.lanc.filter(l=>l.tipo==="transf").map(l=>({n:l.desc||"Pix entre nós",sub:dt(l.data)+" · enviado por "+esc(l.quem)+" · não conta como entrada",v:+l.valor||0,at:`data-editl="${esc(l.id)}"`}));
+    body=(falta?`<div class="vsec">A receber · ${brl(falta)}</div><p class="note" style="margin:0 12px 8px">Falta da renda prevista do mês (aba Renda).</p>`:"")+sec("Recebidas",rec)+sec("Pix entre vocês",tr);
+  }else{const L=verItens(f,k);const ab=L.filter(x=>!x.pago).sort((a,b)=>a.ord-b.ord),pg=L.filter(x=>x.pago).sort((a,b)=>b.ord-a.ord);
+    body=sec(f==="custos"?"A vencer / a pagar":"A pagar",ab,"bad")+sec("Pagos",pg)}
+  el.innerHTML=res+(body||`<div class="empty">Nada em ${monthLabel(S.mes)}.</div>`)}
+function renderMaisAtr(){const el=$("#maisAtr");if(!el)return;const G=grupos(calc());const it=G.atrasada.it;
+  el.innerHTML=it.length?it.map(x=>`<button type="button" class="mais-r" data-atrk="${esc(x.k)}"><span>${esc(x.n)}</span><b class="neg">${brl(x.v)}</b></button>`).join("")+`<div class="mais-r" style="font-weight:800"><span>Total</span><span class="neg">${brl(G.atrasada.tot)}</span></div>`:`<div class="mais-r"><span>Nenhuma conta atrasada.</span></div>`}
 function renderContas(k){
   const cs=k.contas.slice().sort((a,b)=>(a.dia||99)-(b.dia||99));
   if(!cs.length){$("#cList").innerHTML=`<div class="empty">Nenhuma conta cadastrada para ${monthLabel(S.mes)}.</div>`;return}
@@ -680,9 +707,9 @@ const fmtIn=v=>v==null||v===""?"":String(Math.round(+v*100)/100).replace(".",","
 /* ---------- formulário de lançamento ---------- */
 function drawNat(){if(!NAT_LBL[S.nat])S.nat=natPadrao(S.cat);$("#lNatBox").hidden=S.tipo!=="gasto";[...$("#lNat").children].forEach(b=>b.classList.toggle("on",b.dataset.v===S.nat));$("#lNatTxt").textContent=NAT_TXT[S.nat]}
 $("#lNat").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.nat=b.dataset.v;drawNat()});
-function drawCats(){const list=S.tipo==="gasto"?CATS_G:ordCat([...CATS_E,...((S.cfg&&S.cfg.catsE)||[])]);if(!list.includes(S.cat))S.cat=list[0];
+function drawCats(){const tr=S.tipo==="transf";$("#lCat").closest(".field").hidden=tr;$("#lTrTxt").hidden=!tr;if(tr){S.cat="Pix entre nós";$("#lCat").innerHTML="";drawPara();drawNat();return}const list=S.tipo==="gasto"?CATS_G:ordCat([...CATS_E,...((S.cfg&&S.cfg.catsE)||[])]);if(!list.includes(S.cat))S.cat=list[0];
   $("#lCat").innerHTML=list.map(c=>`<button type="button" data-v="${esc(c)}" class="${c===S.cat?"on":""}">${esc(c)}</button>`).join("")+(S.readOnly?"":`<button type="button" data-novacat>+ Nova categoria</button>`);drawPara();drawNat()}
-$("#lTipo").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.tipo=b.dataset.v;[...$("#lTipo").children].forEach(x=>x.classList.toggle("on",x===b));S.cat=S.tipo==="gasto"?"Mercado":"Alunos";S.nat=natPadrao(S.cat);$("#lPagoBox").hidden=S.tipo!=="gasto";drawCats()});
+$("#lTipo").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.tipo=b.dataset.v;[...$("#lTipo").children].forEach(x=>x.classList.toggle("on",x===b));S.cat=S.tipo==="gasto"?"Mercado":S.tipo==="transf"?"Pix entre nós":"Alunos";S.nat=natPadrao(S.cat);$("#lPagoBox").hidden=S.tipo!=="gasto";drawCats()});
 S.lPago=true;$("#lPago").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.lPago=b.dataset.v==="1";[...$("#lPago").children].forEach(x=>x.classList.toggle("on",x===b))});
 $("#lCat").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;if(b.hasAttribute("data-novacat")){const c=await novaCat(S.tipo);if(c){S.cat=c;S.nat=natPadrao(c)}drawCats();return}S.cat=b.dataset.v;S.nat=natPadrao(S.cat);drawCats()});
 function novaCat(tipo){return new Promise(res=>{const md=$("#modal");
@@ -744,6 +771,9 @@ function vozAlt(t,v){const s=vozPalavras(t);if(/\d\s+e\s+\d|[.,]\d|\bmil\b|centa
 /* 4 dígitos colados sem "mil" nem ponto (ex.: "1475") = o celular engoliu o "e": vira 14,75; a leitura em milhar fica no botão */
 function vozColado(t,v){const a=vozAlt(t,v);if(a==null||v<1000)return {valor:v,alt:a};return {valor:a,alt:v}}
 function vozLer(txt){const t=semAc(txt);
+  if(/\bpix\b|transferi|transferiu|transferencia/.test(t)&&/\b(pamala|pamela|pam|mailson|marido|esposa|mulher|pra mim|para mim|pra ela|pra ele)\b/.test(t)&&!/\b(aluno|aluna|salario)\b/.test(t)){
+    const quem=/\b(pamala|pamela|pam|esposa|mulher)\s+(mandou|enviou|fez|transferiu|passou)|\bpra mim\b|\bpara mim\b/.test(t)?"Pâmala":"Mailson";const t2=t.replace(/\b(um|uma)\s+(pix|transferencia)\b/g,"$2"),vc=vozColado(t2,vozValor(t2));
+    return {tipo:"transf",valor:vc.valor,alt:vc.alt,cat:"Pix entre nós",nat:"custo",pago:true,txt,quem,conta:null}}
   const tipo=/\b(recebi|receb\w*|entrada|entrou|ganhei|salario|aluno pagou)\b/.test(t)&&!/\b(paguei|gastei|gastou|comprei|investi|apliquei)\b/.test(t)?"entrada":"gasto";
   const VB="\\s+(recebeu|gastou|pagou|investiu|comprou|ganhou|guardou)",quem=new RegExp("\\b(pamala|pamela|pam)"+VB).test(t)?"Pâmala":new RegExp("\\bmailson"+VB).test(t)?"Mailson":null;
   let cat=null;const extras=tipo==="gasto"?((S.cfg&&S.cfg.catsG)||[]):((S.cfg&&S.cfg.catsE)||[]);
@@ -780,10 +810,10 @@ function vozConfirma(r){const md=$("#modal"),g=r.tipo==="gasto";
   $("#mdTit").textContent="Confirma o lançamento?";
   $("#mdBody").innerHTML=`<p class="note" style="margin:0 0 10px;text-align:center">Você disse: “${esc(r.txt)}”</p>
     <div class="sheet" style="padding:10px 12px;text-align:center;line-height:1.7">
-    <div><b>${g?"Saída":"Entrada"}</b> de <b>${brl(r.valor)}</b></div>${r.alt?`<div><button type="button" class="btn ghost" id="vzAlt" style="margin:4px 0">Era ${brl(r.alt)}? Toque aqui</button></div>`:""}
+    <div><b>${r.tipo==="transf"?"Pix entre vocês":g?"Saída":"Entrada"}</b> de <b>${brl(r.valor)}</b></div>${r.tipo==="transf"?`<div class="note" style="margin:0">Não conta como entrada nem gasto</div>`:""}${r.alt?`<div><button type="button" class="btn ghost" id="vzAlt" style="margin:4px 0">Era ${brl(r.alt)}? Toque aqui</button></div>`:""}
     <div>Categoria: ${r.cat?`<b>${esc(r.cat)}</b>${r.para?" · "+esc(r.para):""}`:`<select id="vzCat" style="font-size:16px;padding:6px;border-radius:8px"><option value="">Escolha…</option>${lista.map(c=>`<option>${esc(c)}</option>`).join("")}</select>`}</div>
     ${g?`<div>É: <b>${esc(NAT_LBL[r.nat])}</b></div><div>${r.pago?"Já pago":"A pagar"}</div>`:""}
-    <div>Quem: <b>${esc(r.quem||S.quem)}</b> · Hoje</div></div>
+    <div>${r.tipo==="transf"?"Mandou":"Quem"}: <b>${esc(r.quem||S.quem)}</b> · Hoje</div></div>
     <div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="btn ghost" id="vzCor" style="flex:1">Corrigir</button><button type="button" class="btn" id="vzOk" style="flex:1">Sim, lançar</button></div>`;
   md.classList.add("on");
   const va=$("#vzAlt");if(va)va.onclick=()=>{r.valor=r.alt;r.alt=null;vozConfirma(r)};
@@ -808,8 +838,9 @@ function vozOuvir(){if(S.readOnly){toast("Você só pode ver este site, não edi
   r.onend=()=>{vozRec=null;bts.forEach(b=>b&&b.classList.remove("ouvindo"));$("#vozLanc").textContent="🎤 Lançar por voz"};
   try{r.start()}catch(_){vozRec=null;r.onend()}}
 $("#vozBtn").addEventListener("click",vozOuvir);$("#vozLanc").addEventListener("click",vozOuvir);
-$("#vFil").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.verFil=b.dataset.v;$("#vFil").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));renderVer()});
-$("#vList").addEventListener("click",e=>{const r=e.target.closest("[data-editl]");if(r&&!S.readOnly)editLanc(S.lanc.find(x=>x.id===r.dataset.editl))});
+$("#vList").addEventListener("click",e=>{const c=e.target.closest("[data-vfil]");if(c){go(c.dataset.vfil);return}
+  const r=e.target.closest("[data-editl]");if(r&&!S.readOnly){editLanc(S.lanc.find(x=>x.id===r.dataset.editl));return}
+  const ct=e.target.closest("[data-vconta]");if(ct)openConta(S.contas.find(x=>x.id===ct.dataset.vconta))});
 $("#lList").addEventListener("click",async e=>{const t=e.target.closest("button");if(!t)return;
   if(t.dataset.editl){editLanc(S.lanc.find(x=>x.id===t.dataset.editl));return}
   if(t.dataset.delask){document.getElementById("dc-"+t.dataset.delask).classList.add("on");t.hidden=true}
@@ -830,7 +861,7 @@ function catPopup(cat){const md=$("#modal"),k=calc(),lim=((S.cfg&&S.cfg.limites)
 function editLanc(l){if(!l||S.readOnly)return;const md=$("#modal"),g=l.tipo==="gasto";
   const cats=g?ordCat([...CATS_G,l.cat]):ordCat([...CATS_E,...((S.cfg&&S.cfg.catsE)||[]),l.cat]);
   let quem=l.quem||"Mailson",pago=l.pago===true,nat=natDe(l);
-  $("#mdTit").textContent=!l.id?"Novo gasto":g?"Editar gasto":"Editar entrada";
+  $("#mdTit").textContent=!l.id?"Novo gasto":g?"Editar gasto":l.tipo==="transf"?"Editar Pix entre vocês":"Editar entrada";
   $("#mdBody").innerHTML=`<div class="form">
     <div class="field"><label for="elD">Descrição</label><input id="elD" value="${esc(l.desc||"")}"></div>
     <div class="grid2"><div class="field"><label for="elV">Valor (R$)</label><input id="elV" inputmode="decimal" value="${isNaN(+l.valor)?"":fmtIn(l.valor)}"></div>
@@ -899,9 +930,14 @@ const cClick=async e=>{const t=e.target.closest("button");if(!t)return;if(t.data
 };$("#cList").addEventListener("click",cClick);$("#mAnx").addEventListener("click",e=>{if(e.target.id==="mAnx"||e.target.id==="maClose"){S.anxPop=null;$("#mAnx").classList.remove("on");return}cClick(e)});
 function openConta(c){if(S.readOnly)return;
   $("#ctId").value=c?c.id:"";$("#ctNome").value=c?c.nome:"";$("#ctValor").value=c?fmtIn(c.valor):"";$("#ctDia").value=c&&c.dia?c.dia:"";$("#ctFim").value=c&&c.fim?c.fim:"";$("#ctSoma").value=c&&c.soma===false?"0":"1";$("#ctGrupo").value=c?grupoConta(c):"casa";$("#ctPes").value=c?pessoaConta(c):"";togglePes();
-  $("#ctTit").textContent=c?c.nome:"Nova conta";
+  $("#ctTit").textContent=c?c.nome:"Nova conta";S.ctFix=((c&&c.fixas)||[]).map(f=>({nome:f.nome||"",valor:+f.valor||0}));drawFix();
   $("#ctPagBox").hidden=!c;if(c){const p=S.pags[c.id];$("#ctMesTxt").textContent=monthLabel(S.mes).toLowerCase();S.ctSit=!!p;$("#ctPagoEm").value=p&&p.pagoEm?p.pagoEm:todayStr;$("#ctValPago").value=fmtIn(valorConta(c));drawCtSit()}
   $("#ctDel").hidden=!c;$("#ctDel").textContent="Excluir conta";$("#ctDel").dataset.armed="";$("#mConta").classList.add("on");$("#mConta .box").scrollTop=0}
+function drawFix(){$("#ctFixBox").hidden=$("#ctSoma").value!=="0";$("#ctFix").innerHTML=(S.ctFix||[]).map((f,i)=>`<div class="row" style="flex-wrap:nowrap;gap:6px;margin-bottom:6px"><input data-fxn="${i}" value="${esc(f.nome)}" placeholder="Nome" style="flex:1;min-width:0"><input data-fxv="${i}" value="${f.valor?fmtIn(f.valor):""}" inputmode="decimal" placeholder="R$" style="width:90px"><button type="button" class="btn ghost" data-fxdel="${i}" aria-label="Tirar">✕</button></div>`).join("")}
+$("#ctSoma").addEventListener("change",drawFix);
+$("#ctFixAdd").addEventListener("click",()=>{(S.ctFix=S.ctFix||[]).push({nome:"",valor:0});drawFix()});
+$("#ctFix").addEventListener("input",e=>{const t=e.target;if(t.dataset.fxn)S.ctFix[+t.dataset.fxn].nome=t.value;if(t.dataset.fxv){const v=parseVal(t.value);S.ctFix[+t.dataset.fxv].valor=isNaN(v)?0:v}});
+$("#ctFix").addEventListener("click",e=>{const b=e.target.closest("[data-fxdel]");if(b){S.ctFix.splice(+b.dataset.fxdel,1);drawFix()}});
 function drawCtSit(){[...$("#ctSit").children].forEach(b=>b.classList.toggle("on",(b.dataset.v==="1")===S.ctSit));$("#ctPagCampos").hidden=!S.ctSit;ctInfo()}
 function ctInfo(){const el=$("#ctPagInfo");if(!S.ctSit){el.textContent="";return}
   const d=parseInt($("#ctDia").value,10),pe=$("#ctPagoEm").value,base=parseVal($("#ctValor").value),vp=parseVal($("#ctValPago").value);const t=[];
@@ -920,7 +956,7 @@ $("#ctDel").addEventListener("click",async e=>{const b=e.currentTarget;if(!b.dat
 $("#fConta").addEventListener("submit",async e=>{e.preventDefault();if(!S.db)return;
   const id=$("#ctId").value||("c"+Date.now().toString(36));const old=S.contas.find(x=>x.id===id)||{};
   const dia=parseInt($("#ctDia").value,10);const val=parseVal($("#ctValor").value);
-  const doc=Object.assign({},old,{nome:$("#ctNome").value.trim(),valor:isNaN(val)?0:val,dia:dia>=1&&dia<=31?dia:null,diaConfirmado:true,fim:$("#ctFim").value||null,soma:$("#ctSoma").value==="1",grupo:$("#ctGrupo").value,pessoa:$("#ctGrupo").value==="educacao"?$("#ctPes").value:"",ativa:true});
+  const doc=Object.assign({},old,{nome:$("#ctNome").value.trim(),valor:isNaN(val)?0:val,dia:dia>=1&&dia<=31?dia:null,diaConfirmado:true,fim:$("#ctFim").value||null,soma:$("#ctSoma").value==="1",fixas:$("#ctSoma").value==="0"?(S.ctFix||[]).filter(f=>f.nome.trim()||f.valor>0).map(f=>({nome:f.nome.trim()||"Cobrança fixa",valor:Math.round((+f.valor||0)*100)/100})):[],grupo:$("#ctGrupo").value,pessoa:$("#ctGrupo").value==="educacao"?$("#ctPes").value:"",ativa:true});
   delete doc.id;if(!old.inicio)doc.inicio=old.inicio||S.mes;
   try{await S.db.doc("contas/"+id).set(doc);
     if(old.nome!==undefined){const ref=S.db.doc("pagamentos/"+S.mes+"_"+id),p=S.pags[id];
@@ -1298,8 +1334,8 @@ function itensPagar(k){const out=[],isCur=S.mes===curMonth,dia=today.getDate();
     else out.push({k:"c:"+S.mes+":"+c.id,n:c.nome,v,sec:3,ord:-(c.dia||99),sub:c.dia?"vence dia "+c.dia:"sem dia de vencimento"})});
   S.dividas.filter(d=>d.status!=="atrasada"&&d.status!=="quitada"&&(+d.saldo||0)>0).forEach(d=>{const neg=/cheque|especial|limite|cart[aã]o/i.test(d.nome||"");
     out.push({k:"s:"+d.id,n:d.nome,v:+d.saldo||0,sec:2,ord:neg?1:0,sub:(neg?"Deixa no negativo · ":"")+"saldo "+(d.status||"em dia")})});
-  k.contas.filter(c=>c.soma===false&&!S.pags[c.id]).forEach(c=>{const venc=!!(c.dia&&(S.mes<curMonth||(isCur&&c.dia<dia))),v=+valorConta(c)||0;
-    out.push({k:"f:"+S.mes+":"+c.id,n:c.nome,v,sec:venc?1:2,ord:venc?diasAtraso(S.mes,c.dia):2,sub:"Fatura de cartão"+(venc?" · "+diasAtraso(S.mes,c.dia)+" dias de atraso":c.dia?" · vence dia "+c.dia:"")+(v?"":" · digite o valor")})});
+  k.contas.filter(c=>c.soma===false&&!S.pags[c.id]).forEach(c=>{const venc=!!(c.dia&&(S.mes<curMonth||(isCur&&c.dia<dia))),v=valorFat(c)||0;
+    out.push({k:"f:"+S.mes+":"+c.id,n:c.nome,v,sec:venc?1:2,ord:venc?diasAtraso(S.mes,c.dia):2,sub:"Fatura de cartão"+((c.fixas||[]).length?" · já soma "+brl((c.fixas||[]).reduce((a,f)=>a+(+f.valor||0),0))+" das cobranças fixas":"")+(venc?" · "+diasAtraso(S.mes,c.dia)+" dias de atraso":c.dia?" · vence dia "+c.dia:"")+(v?"":" · digite o valor")})});
   S.lanc.filter(l=>l.tipo==="gasto"&&l.pago!==true&&(+l.valor||0)>0).forEach(l=>out.push({k:"g:"+l.id,n:l.desc||l.cat,v:+l.valor||0,sec:4,ord:+l.valor||0,sub:l.cat+" · "+(l.data||"").slice(8,10)+"/"+(l.data||"").slice(5,7)}));
   return out.sort((a,b)=>(a.sec-b.sec)||(b.ord-a.ord))}
 function salvarPlano(){if(!S.db||S.readOnly)return;S.db.doc("plano/pagar").set(S.plano).catch(handleWriteErr)}
@@ -1379,14 +1415,15 @@ $("#fRPrev").addEventListener("submit",async e=>{e.preventDefault();if(!S.db)ret
   try{await S.db.doc("config/geral").set({rendaMailson:isNaN(m)?0:m,rendaPamala:isNaN(p)?0:p,pamQ},{merge:true});S._rpFilled=false;toast("Renda prevista salva")}catch(err){handleWriteErr(err)}});
 
 /* ---------- navegação ---------- */
-const TABS=["inicio","ver","lancar","renda","contas","agenda","dividas","historico","limites"];
-const NA_BARRA=["inicio","ver"];
+const TABS=["inicio","custos","gastos","entradas","lancar","renda","contas","agenda","dividas","historico","limites"];
+const NA_BARRA=["custos","gastos","entradas"];
 function maisFechar(){$("#maisBg").classList.remove("on")}
 $("#maisBtn").addEventListener("click",()=>$("#maisBg").classList.add("on"));
 $("#maisX").addEventListener("click",maisFechar);
-$("#maisBg").addEventListener("click",e=>{if(e.target.id==="maisBg"){maisFechar();return}const b=e.target.closest("[data-mtab]");if(b){maisFechar();go(b.dataset.mtab)}});
-function go(t){if(!TABS.includes(t))t="inicio";if(t==="historico"){histCarregar();renderHist()}document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+t));document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));$("#maisBtn").classList.toggle("on",!NA_BARRA.includes(t));document.querySelectorAll(".mais-i").forEach(b=>b.classList.toggle("on",b.dataset.mtab===t));if(t==="ver")renderVer();window.scrollTo(0,0);try{localStorage.setItem("fc_tab",t)}catch(_){}}
+$("#maisBg").addEventListener("click",e=>{if(e.target.id==="maisBg"){maisFechar();return}const b=e.target.closest("[data-mtab]");if(b){maisFechar();go(b.dataset.mtab);return}const a=e.target.closest("[data-atrk]");if(a){maisFechar();const p=a.dataset.atrk.split(":");if(p[0]==="d")go("dividas");else{const c=S.contas.find(x=>x.id===p[p.length-1]);if(c)openConta(c);else go("contas")}}});
+function go(t){if(t==="ver")t="custos";if(!TABS.includes(t))t="inicio";const vw=NA_BARRA.includes(t)?"ver":t;if(vw==="ver")S.verFil=t;if(t==="historico"){histCarregar();renderHist()}document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+vw));document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));$("#maisBtn").classList.toggle("on",!NA_BARRA.includes(t));document.querySelectorAll(".mais-i").forEach(b=>b.classList.toggle("on",b.dataset.mtab===t));if(vw==="ver")renderVer();window.scrollTo(0,0);try{localStorage.setItem("fc_tab",t)}catch(_){}}
 document.querySelector("nav.tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&b.dataset.tab)go(b.dataset.tab)});
+{const br=document.querySelector(".brand");if(br){br.style.cursor="pointer";br.addEventListener("click",()=>go("inicio"))}}
 $("#mPrev").addEventListener("click",()=>{S.mes=shiftMonth(S.mes,-1);subMes()});
 $("#mNext").addEventListener("click",()=>{S.mes=shiftMonth(S.mes,1);subMes()});
 (function(){let t=(location.hash||"").slice(1);if(!t){try{t=localStorage.getItem("fc_tab")||""}catch(_){}}go(t)})();
@@ -1466,7 +1503,9 @@ const RP_OWNER="0HtqKqXRaLN9hQ34QlPmG4nB2fi1", CASA="casa/familia";
     S.db={collection:n=>base.collection(n),doc:p=>fs.doc(CASA+"/"+p)};
     const db=S.db;showStatus("");
     db.doc("config/geral").onSnapshot(s=>{S.cfg=s.exists?s.data():null;S._cfgFilled=false;S._rpFilled=false;render()},()=>{});
-    snapList(db.collection("contas"),a=>S.contas=a);
+    snapList(db.collection("contas"),a=>{S.contas=a;
+      /* uma vez só: taxas das academias no cartão Nubank */
+      if(!S.readOnly&&!S._fixSeed){const nb=a.find(c=>c.soma===false&&/nubank/i.test(c.nome||"")&&c.fixas===undefined);if(nb){S._fixSeed=1;db.collection("contas").doc(nb.id).set({fixas:[{nome:"Taxa academia Contorno do Corpo",valor:130},{nome:"Taxa academia Pratique",valor:100}]},{merge:true}).catch(()=>{})}}});
     snapList(db.collection("dividas"),a=>S.dividas=a);
     snapList(db.collection("passos"),a=>S.passos=a);
     db.doc("plano/pagar").onSnapshot(s=>{const d=s.exists?s.data():{};S.plano={sel:d.sel||{},val:d.val||{}};render()},()=>{});
@@ -1497,8 +1536,8 @@ const RP_OWNER="0HtqKqXRaLN9hQ34QlPmG4nB2fi1", CASA="casa/familia";
 
 <script>
 /* Aviso de atualização do Finanças da Casa */
-window.CASA_VER="2026-12-09a";
-window.CASA_NOV=["Nova barra embaixo: Início, Custos/gastos/entradas e o 🎤 no meio. O resto (Lançar, Renda, Contas, Dívidas, Histórico, Limites e Agenda) está no botão Mais, numa lista com rolagem separada por assunto.","Nova tela Custos, gastos e entradas: totais do mês e a lista, com filtro Todos, Custos, Gastos ou Entradas. Toque num item para editar.","Voz mais esperta: “Gastei…” vira saída; “Investi…” vai para Investimento; “Paguei 120 da luz” marca a conta Luz como paga (custo de casa); “Mailson recebeu 300 de aluno” vira entrada em Salário Mailson. Se não reconhecer a categoria, você escolhe na própria janela.","Novo botão 🎤 Lançamentos (no meio das abas, embaixo, e em Lançar): toque e fale, por exemplo “Gastei 35 reais na farmácia” ou “Recebi 200 de aluno”. Aparece uma janela para confirmar antes de salvar.","Cada saída agora é separada em Custo (o que a casa precisa), Gasto (o que dá para cortar) ou Custo do trabalho. Já vem marcado pela categoria e dá para trocar. Em Lançar aparece o total de cada um no mês.","Histórico: toquem em várias contas e os resultados vão se juntando embaixo. Toque num resultado para editar ali mesmo (pagamento do mês ou lançamento).","Contas: o botão “📎 Boleto e recibo” embaixo do nome abre uma janela para anexar e ver o boleto e o recibo.","Início, em “ver para onde está indo o dinheiro”: toque num item para editar numa janela. Em Gastos do mês, Educação e Investimento há o botão “+ Novo lançamento”.","A aba Limites agora se chama “Limites para gastos”.","Avisos do Início: toquem no × para fechar. Fica salvo em cada celular, e “Mostrar avisos fechados” traz de volta. Se o valor do aviso mudar, ele aparece de novo.","Contas: o nome da conta agora fica num botão com ✎, para ficar claro que dá para tocar e editar.","Início: toque num aviso de categoria (ex.: “Outros passou do limite”) para ver todos os lançamentos dela no mês. Dá para editar cada um e o limite. O aviso de dívidas atrasadas abre a aba Dívidas.","Lançar: novo “Pago agora?”. Gasto já pago sai como pago; “Não, vou pagar” entra no “Somar para pagar”.","Nova aba Histórico: busquem pelo nome (ex.: Cemig) e aparecem todos os meses dessa conta e os lançamentos com esse nome, pagos e em aberto.","Lançar: nova categoria Moradia, botão “+ Nova categoria” e categorias em ordem alfabética. “Outros” saiu dos gastos.","Toque num lançamento do mês para editar descrição, valor, data, categoria, quem e se já foi pago.","“Somar para pagar” mostra cada gasto marcado como “a pagar”. Ao marcar como pago, ele sai da soma.","“Somar para pagar” agora mostra também as faturas de cartão (como a do Nubank) e os gastos lançados no mês, por categoria. Cada gasto lançado já entra somado; desmarquem o que não for pagar. Atenção: se as compras do cartão já foram lançadas como gasto, marquem a fatura OU os gastos, não os dois.","Contas: toque no nome da conta e abre uma janela para ajustar valor, vencimento e pagamento do mês (paga ou não, data em que pagaram e valor pago com desconto). Ao marcar “Paga”, a data já vem com o dia de hoje.","Renda: o salário da Pâmala pode ser quinzenal. Em “Renda prevista”, marquem “recebe em 2 vezes” e coloquem dia e valor de cada parte. Depois é só tocar em “Recebi” em cada parte.","Conta com mais de um mês em aberto: ao tocar em “Paguei”, marquem quais meses foram pagos (um ou vários).","Nova aba Renda: lancem cada valor que receberem (alunos, salário, extras). O Caixa do mês passa a usar o que foi recebido de verdade.","“Livre para gastar” virou “Caixa do mês”: diminui a cada conta paga e gasto lançado, e mostra o que falta pagar e a sobra prevista.","Novo no Início: “Somar para pagar”. Atrasados primeiro, depois dívidas e o que deixa no negativo (como o cheque especial) e as contas a vencer. Marquem o que vão pagar e digitem outro valor se negociarem.","A aba Contas agora cabe inteira na tela, sem cortar a coluna Situação.","No Início, toque em qualquer item do detalhe para ajustar o valor ali mesmo ou marcar como quitado.","Em Dívida atrasada, marquem só as dívidas que querem somar para ver o total delas.","A aba em que vocês estão fica amarela."];
+window.CASA_VER="2026-12-09b";
+window.CASA_NOV=["Barra embaixo: Custos, Gastos, 🎤, Entradas e Outros. Em cada um aparece a lista do mês separada em a pagar/a vencer e pagos (Entradas: recebidas e a receber).","Outros: contas atrasadas no topo e, embaixo, Início e as demais telas. Tocar em “Finanças da Casa” no topo também volta ao Início.","Início: o “Atrasado” e o aviso da dívida atrasada saíram de lá (estão em Outros).","Novo “Pix entre nós” em Lançar (e por voz, ex.: “Pâmala mandou pix de 200 pra mim”): fica registrado, mas não conta como entrada nem gasto.","Cartão: na conta do Nubank há “Cobranças fixas neste cartão” (taxas das academias). Somam na fatura em Somar para pagar e contam como custo do trabalho.","Voz mais esperta: “Gastei…” vira saída; “Investi…” vai para Investimento; “Paguei 120 da luz” marca a conta Luz como paga (custo de casa); “Mailson recebeu 300 de aluno” vira entrada em Salário Mailson. Se não reconhecer a categoria, você escolhe na própria janela.","Novo botão 🎤 Lançamentos (no meio das abas, embaixo, e em Lançar): toque e fale, por exemplo “Gastei 35 reais na farmácia” ou “Recebi 200 de aluno”. Aparece uma janela para confirmar antes de salvar.","Cada saída agora é separada em Custo (o que a casa precisa), Gasto (o que dá para cortar) ou Custo do trabalho. Já vem marcado pela categoria e dá para trocar. Em Lançar aparece o total de cada um no mês.","Histórico: toquem em várias contas e os resultados vão se juntando embaixo. Toque num resultado para editar ali mesmo (pagamento do mês ou lançamento).","Contas: o botão “📎 Boleto e recibo” embaixo do nome abre uma janela para anexar e ver o boleto e o recibo.","Início, em “ver para onde está indo o dinheiro”: toque num item para editar numa janela. Em Gastos do mês, Educação e Investimento há o botão “+ Novo lançamento”.","A aba Limites agora se chama “Limites para gastos”.","Avisos do Início: toquem no × para fechar. Fica salvo em cada celular, e “Mostrar avisos fechados” traz de volta. Se o valor do aviso mudar, ele aparece de novo.","Contas: o nome da conta agora fica num botão com ✎, para ficar claro que dá para tocar e editar.","Início: toque num aviso de categoria (ex.: “Outros passou do limite”) para ver todos os lançamentos dela no mês. Dá para editar cada um e o limite. O aviso de dívidas atrasadas abre a aba Dívidas.","Lançar: novo “Pago agora?”. Gasto já pago sai como pago; “Não, vou pagar” entra no “Somar para pagar”.","Nova aba Histórico: busquem pelo nome (ex.: Cemig) e aparecem todos os meses dessa conta e os lançamentos com esse nome, pagos e em aberto.","Lançar: nova categoria Moradia, botão “+ Nova categoria” e categorias em ordem alfabética. “Outros” saiu dos gastos.","Toque num lançamento do mês para editar descrição, valor, data, categoria, quem e se já foi pago.","“Somar para pagar” mostra cada gasto marcado como “a pagar”. Ao marcar como pago, ele sai da soma.","“Somar para pagar” agora mostra também as faturas de cartão (como a do Nubank) e os gastos lançados no mês, por categoria. Cada gasto lançado já entra somado; desmarquem o que não for pagar. Atenção: se as compras do cartão já foram lançadas como gasto, marquem a fatura OU os gastos, não os dois.","Contas: toque no nome da conta e abre uma janela para ajustar valor, vencimento e pagamento do mês (paga ou não, data em que pagaram e valor pago com desconto). Ao marcar “Paga”, a data já vem com o dia de hoje.","Renda: o salário da Pâmala pode ser quinzenal. Em “Renda prevista”, marquem “recebe em 2 vezes” e coloquem dia e valor de cada parte. Depois é só tocar em “Recebi” em cada parte.","Conta com mais de um mês em aberto: ao tocar em “Paguei”, marquem quais meses foram pagos (um ou vários).","Nova aba Renda: lancem cada valor que receberem (alunos, salário, extras). O Caixa do mês passa a usar o que foi recebido de verdade.","“Livre para gastar” virou “Caixa do mês”: diminui a cada conta paga e gasto lançado, e mostra o que falta pagar e a sobra prevista.","Novo no Início: “Somar para pagar”. Atrasados primeiro, depois dívidas e o que deixa no negativo (como o cheque especial) e as contas a vencer. Marquem o que vão pagar e digitem outro valor se negociarem.","A aba Contas agora cabe inteira na tela, sem cortar a coluna Situação.","No Início, toque em qualquer item do detalhe para ajustar o valor ali mesmo ou marcar como quitado.","Em Dívida atrasada, marquem só as dívidas que querem somar para ver o total delas.","A aba em que vocês estão fica amarela."];
 (function(){
   function popup(){var m=document.getElementById("modal");if(!m)return;
     document.getElementById("mdTit").textContent="Atualização do site";
