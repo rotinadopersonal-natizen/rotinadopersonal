@@ -105,7 +105,8 @@ h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-h) + 14px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:999px;font-weight:600;font-size:14px;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
-nav.tabs .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr) 1.5fr repeat(4,1fr);height:var(--nav-h)}
+nav.tabs .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:1fr 1.45fr 1.3fr 2.45fr;height:var(--nav-h)}
+nav.tabs #maisBtn.on{margin:6px 25%}
 nav.tabs #vozBtn{color:var(--accent);font-size:10px;gap:2px}
 nav.tabs #vozBtn .mic{width:42px;height:42px;margin-top:-16px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 4px 12px rgba(0,0,0,.25);border:3px solid var(--surface)}
 nav.tabs #vozBtn.ouvindo .mic{background:#c0392b;animation:vozPulse 1s infinite}
@@ -127,6 +128,17 @@ nav.tabs button.on{color:#3b2f00;background:#FFD84D;border-radius:12px;margin:6p
 .natRes span{background:var(--surface2);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:600;text-align:center}
 .natRes b{display:block;font-size:15px}
 #casaUpd small{display:block;font-weight:500}#casaUpd .bt{margin-left:auto;background:#1f6b4f;color:#fff;border-radius:10px;padding:8px 12px;white-space:nowrap}
+.mais-bg{position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}
+.mais-bg.on{display:flex}
+.mais{background:var(--bg);width:100%;max-width:720px;max-height:78vh;overflow:auto;border-radius:20px 20px 0 0;padding:14px 16px calc(var(--nav-h) + 16px + env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch}
+.mais-hd{display:flex;align-items:flex-start;gap:10px}.mais-hd b{font-family:var(--display);font-size:20px;font-weight:800}
+.mais-hd p{margin:2px 0 0;font-size:13px;color:var(--muted)}.mais-x{margin-left:auto;flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-size:18px;line-height:1}
+.mais h3{margin:18px 0 8px}.mais-g{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.mais-i{width:100%;display:flex;align-items:center;gap:12px;background:none;border:0;border-top:1px solid var(--line);padding:12px 14px;text-align:left;color:var(--fg)}
+.mais-i:first-child{border-top:0}.mais-i .ic{font-size:20px;width:26px;text-align:center;flex:none}
+.mais-i span{flex:1;min-width:0;font-weight:700}.mais-i small{display:block;font-weight:500;font-size:12px;color:var(--muted)}
+.mais-i::after{content:"›";font-size:20px;color:var(--muted)}.mais-i.on{background:#FFD84D;color:#3b2f00}.mais-i.on small,.mais-i.on::after{color:#3b2f00}
+#vFil{margin-bottom:10px}
 .inline-confirm{display:none;gap:6px}.inline-confirm.on{display:inline-flex}
 .edit-box{display:none;margin-top:10px}.edit-box.on{display:block}
 .status{font-size:13px;color:var(--muted);text-align:center;padding:8px}
@@ -236,6 +248,13 @@ input.mini{font-weight:600;width:100%;margin-top:6px}
     </div>
     <h3>Próximos passos do plano</h3>
     <div class="sheet"><ul class="steps" id="nextSteps"></ul></div>
+  </section>
+
+  <!-- VER: custos, gastos e entradas -->
+  <section class="view" id="v-ver">
+    <h2>Custos, gastos e entradas</h2>
+    <div class="seg" id="vFil"><button type="button" data-v="todos" class="on">Todos</button><button type="button" data-v="custo">Custos</button><button type="button" data-v="gasto">Gastos</button><button type="button" data-v="entrada">Entradas</button></div>
+    <div class="sheet" id="vList"></div>
   </section>
 
   <!-- LANÇAR -->
@@ -398,16 +417,30 @@ input.mini{font-weight:600;width:100%;margin-top:6px}
 <nav class="tabs" aria-label="Abas">
   <div class="in">
     <button data-tab="inicio" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Início</button>
-    <button data-tab="lancar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Lançar</button>
-    <button data-tab="renda"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9v.01M18 15v.01"/></svg>Renda</button>
-    <button data-tab="contas"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>Contas</button>
+    <button data-tab="ver"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span style="line-height:1.1;text-align:center;white-space:nowrap;font-size:10.5px">Custos, gastos<br>e entradas</span></button>
     <button type="button" id="vozBtn" aria-label="Lançar por voz"><span class="mic">🎤</span>Lançamentos</button>
-    <button data-tab="agenda"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M8 14l3 3 5-6"/></svg>Agenda</button>
-    <button data-tab="dividas"><svg viewBox="0 0 24 24"><path d="M4 19h16M6 15l4-5 3 3 5-7"/></svg>Dívidas</button>
-    <button data-tab="historico"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>Histórico</button>
-    <button data-tab="limites"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span style="line-height:1.05;white-space:nowrap">Limites<br><small style="font-size:.82em">p/ gastos</small></span></button>
+    <button type="button" id="maisBtn" aria-label="Mais"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Mais</button>
   </div>
 </nav>
+<div class="mais-bg" id="maisBg"><div class="mais" role="dialog" aria-label="Mais">
+  <div class="mais-hd"><div><b>Mais</b><p>Início, Custos/gastos/entradas e o 🎤 ficam na barra. O resto está aqui, separado por assunto.</p></div><button type="button" class="mais-x" id="maisX" aria-label="Fechar">×</button></div>
+  <h3>Lançamentos</h3>
+  <div class="mais-g">
+    <button type="button" class="mais-i" data-mtab="lancar"><b class="ic">➕</b><span>Lançar<small>Gasto ou entrada pelo formulário</small></span></button>
+    <button type="button" class="mais-i" data-mtab="renda"><b class="ic">💵</b><span>Renda<small>Recebidos e renda prevista do mês</small></span></button>
+  </div>
+  <h3>Contas e dívidas</h3>
+  <div class="mais-g">
+    <button type="button" class="mais-i" data-mtab="contas"><b class="ic">🧾</b><span>Contas do mês<small>Vencimentos, pagas e a pagar</small></span></button>
+    <button type="button" class="mais-i" data-mtab="dividas"><b class="ic">📉</b><span>Dívidas<small>Dívidas e plano para sair do vermelho</small></span></button>
+    <button type="button" class="mais-i" data-mtab="historico"><b class="ic">🔎</b><span>Histórico<small>Busca por nome em todos os meses</small></span></button>
+  </div>
+  <h3>Planejamento</h3>
+  <div class="mais-g">
+    <button type="button" class="mais-i" data-mtab="limites"><b class="ic">📊</b><span>Limites para gastos<small>Limites, renda e meta, conta e acesso</small></span></button>
+    <button type="button" class="mais-i" data-mtab="agenda"><b class="ic">📅</b><span>Agenda<small>Compromissos da casa</small></span></button>
+  </div>
+</div></div>
 <input type="file" id="fileIn" accept="image/*,application/pdf" hidden>
 <div class="modal" id="mConta" role="dialog" aria-modal="true"><div class="box">
     <form class="form" id="fConta" autocomplete="off">
@@ -567,7 +600,7 @@ function render(){if(S.anxPop)setTimeout(drawAnxPop,0);if($("#v-historico")&&$("
   $("#hAtr").innerHTML=S.cfg&&atr?`<b class="neg">Atrasado: ${brl0(atr)}</b>`:"";
   $("#hMore").textContent=S.brkOpen?"Fechar detalhe ˄":"Toque para ver onde está indo o dinheiro ›";
   renderBrk(G);
-  renderDirecao();if(typeof renderPerg==="function")renderPerg();renderSteps();renderLanc();renderContas(k);renderAtr();renderPag(k);renderRenda(k);renderAgenda();renderDividas();renderLimites(k);
+  renderDirecao();if(typeof renderPerg==="function")renderPerg();renderSteps();renderLanc();renderVer();renderContas(k);renderAtr();renderPag(k);renderRenda(k);renderAgenda();renderDividas();renderLimites(k);
 }
 function renderDirecao(){
   if(S.asking)return;
@@ -592,6 +625,16 @@ function renderLanc(){
     <td class="v">${S.readOnly?"":`<button class="btn ghost" data-delask="${esc(l.id)}" aria-label="Excluir">✕</button><span class="inline-confirm" id="dc-${esc(l.id)}"><button class="btn ghost" data-delno="${esc(l.id)}">Não</button><button class="btn ghost neg" data-del="${esc(l.id)}">Excluir</button></span>`}</td>
   </tr>`).join("")}</tbody></table>`;
 }
+function renderVer(){const el=$("#vList");if(!el)return;const f=S.verFil||"todos";
+  const all=[...S.lanc].sort((a,b)=>(b.data||"").localeCompare(a.data||"")||((b.criado||0)-(a.criado||0)));
+  const t={custo:0,gasto:0,trabalho:0,entrada:0};all.forEach(l=>{const v=+l.valor||0;if(l.tipo==="entrada")t.entrada+=v;else t[natDe(l)]+=v});
+  const ls=all.filter(l=>f==="todos"||(f==="entrada"?l.tipo==="entrada":l.tipo==="gasto"&&(f==="custo"?natDe(l)!=="gasto":natDe(l)==="gasto")));
+  const res=`<div class="natRes"><span>Custos<b>${brl(t.custo)}</b></span><span>Gastos<b>${brl(t.gasto)}</b></span><span>Custo do trabalho<b>${brl(t.trabalho)}</b></span><span>Entradas<b class="pos">${brl(t.entrada)}</b></span></div>`;
+  if(!ls.length){el.innerHTML=res+`<div class="empty">Nada em ${monthLabel(S.mes)}.</div>`;return}
+  el.innerHTML=res+`<table><thead><tr><th>Data</th><th>Descrição</th><th class="v">Valor</th></tr></thead><tbody>${ls.map(l=>`<tr class="it tap" data-editl="${esc(l.id)}">
+    <td class="num">${(l.data||"").slice(8,10)}/${(l.data||"").slice(5,7)}</td>
+    <td style="min-width:0"><b style="font-weight:600">${esc(l.desc||l.cat)}</b><span class="sub">${esc(l.cat)} · ${esc(l.quem)}${l.tipo==="gasto"?" · "+esc(NAT_LBL[natDe(l)]):""}${l.tipo==="gasto"?(l.pago===true?' · <b class="pos">pago</b>':' · <b class="neg">a pagar</b>'):""}</span></td>
+    <td class="v ${l.tipo==="entrada"?"pos":""}">${l.tipo==="entrada"?"+":""}${brl(+l.valor)}</td></tr>`).join("")}</tbody></table>`}
 function renderContas(k){
   const cs=k.contas.slice().sort((a,b)=>(a.dia||99)-(b.dia||99));
   if(!cs.length){$("#cList").innerHTML=`<div class="empty">Nenhuma conta cadastrada para ${monthLabel(S.mes)}.</div>`;return}
@@ -765,6 +808,8 @@ function vozOuvir(){if(S.readOnly){toast("Você só pode ver este site, não edi
   r.onend=()=>{vozRec=null;bts.forEach(b=>b&&b.classList.remove("ouvindo"));$("#vozLanc").textContent="🎤 Lançar por voz"};
   try{r.start()}catch(_){vozRec=null;r.onend()}}
 $("#vozBtn").addEventListener("click",vozOuvir);$("#vozLanc").addEventListener("click",vozOuvir);
+$("#vFil").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.verFil=b.dataset.v;$("#vFil").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));renderVer()});
+$("#vList").addEventListener("click",e=>{const r=e.target.closest("[data-editl]");if(r&&!S.readOnly)editLanc(S.lanc.find(x=>x.id===r.dataset.editl))});
 $("#lList").addEventListener("click",async e=>{const t=e.target.closest("button");if(!t)return;
   if(t.dataset.editl){editLanc(S.lanc.find(x=>x.id===t.dataset.editl));return}
   if(t.dataset.delask){document.getElementById("dc-"+t.dataset.delask).classList.add("on");t.hidden=true}
@@ -1334,8 +1379,13 @@ $("#fRPrev").addEventListener("submit",async e=>{e.preventDefault();if(!S.db)ret
   try{await S.db.doc("config/geral").set({rendaMailson:isNaN(m)?0:m,rendaPamala:isNaN(p)?0:p,pamQ},{merge:true});S._rpFilled=false;toast("Renda prevista salva")}catch(err){handleWriteErr(err)}});
 
 /* ---------- navegação ---------- */
-const TABS=["inicio","lancar","renda","contas","agenda","dividas","historico","limites"];
-function go(t){if(!TABS.includes(t))t="inicio";if(t==="historico"){histCarregar();renderHist()}document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+t));document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));window.scrollTo(0,0);try{localStorage.setItem("fc_tab",t)}catch(_){}}
+const TABS=["inicio","ver","lancar","renda","contas","agenda","dividas","historico","limites"];
+const NA_BARRA=["inicio","ver"];
+function maisFechar(){$("#maisBg").classList.remove("on")}
+$("#maisBtn").addEventListener("click",()=>$("#maisBg").classList.add("on"));
+$("#maisX").addEventListener("click",maisFechar);
+$("#maisBg").addEventListener("click",e=>{if(e.target.id==="maisBg"){maisFechar();return}const b=e.target.closest("[data-mtab]");if(b){maisFechar();go(b.dataset.mtab)}});
+function go(t){if(!TABS.includes(t))t="inicio";if(t==="historico"){histCarregar();renderHist()}document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+t));document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));$("#maisBtn").classList.toggle("on",!NA_BARRA.includes(t));document.querySelectorAll(".mais-i").forEach(b=>b.classList.toggle("on",b.dataset.mtab===t));if(t==="ver")renderVer();window.scrollTo(0,0);try{localStorage.setItem("fc_tab",t)}catch(_){}}
 document.querySelector("nav.tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&b.dataset.tab)go(b.dataset.tab)});
 $("#mPrev").addEventListener("click",()=>{S.mes=shiftMonth(S.mes,-1);subMes()});
 $("#mNext").addEventListener("click",()=>{S.mes=shiftMonth(S.mes,1);subMes()});
@@ -1447,8 +1497,8 @@ const RP_OWNER="0HtqKqXRaLN9hQ34QlPmG4nB2fi1", CASA="casa/familia";
 
 <script>
 /* Aviso de atualização do Finanças da Casa */
-window.CASA_VER="2026-12-05b";
-window.CASA_NOV=["Voz mais esperta: “Gastei…” vira saída; “Investi…” vai para Investimento; “Paguei 120 da luz” marca a conta Luz como paga (custo de casa); “Mailson recebeu 300 de aluno” vira entrada em Salário Mailson. Se não reconhecer a categoria, você escolhe na própria janela.","Novo botão 🎤 Lançamentos (no meio das abas, embaixo, e em Lançar): toque e fale, por exemplo “Gastei 35 reais na farmácia” ou “Recebi 200 de aluno”. Aparece uma janela para confirmar antes de salvar.","Cada saída agora é separada em Custo (o que a casa precisa), Gasto (o que dá para cortar) ou Custo do trabalho. Já vem marcado pela categoria e dá para trocar. Em Lançar aparece o total de cada um no mês.","Histórico: toquem em várias contas e os resultados vão se juntando embaixo. Toque num resultado para editar ali mesmo (pagamento do mês ou lançamento).","Contas: o botão “📎 Boleto e recibo” embaixo do nome abre uma janela para anexar e ver o boleto e o recibo.","Início, em “ver para onde está indo o dinheiro”: toque num item para editar numa janela. Em Gastos do mês, Educação e Investimento há o botão “+ Novo lançamento”.","A aba Limites agora se chama “Limites para gastos”.","Avisos do Início: toquem no × para fechar. Fica salvo em cada celular, e “Mostrar avisos fechados” traz de volta. Se o valor do aviso mudar, ele aparece de novo.","Contas: o nome da conta agora fica num botão com ✎, para ficar claro que dá para tocar e editar.","Início: toque num aviso de categoria (ex.: “Outros passou do limite”) para ver todos os lançamentos dela no mês. Dá para editar cada um e o limite. O aviso de dívidas atrasadas abre a aba Dívidas.","Lançar: novo “Pago agora?”. Gasto já pago sai como pago; “Não, vou pagar” entra no “Somar para pagar”.","Nova aba Histórico: busquem pelo nome (ex.: Cemig) e aparecem todos os meses dessa conta e os lançamentos com esse nome, pagos e em aberto.","Lançar: nova categoria Moradia, botão “+ Nova categoria” e categorias em ordem alfabética. “Outros” saiu dos gastos.","Toque num lançamento do mês para editar descrição, valor, data, categoria, quem e se já foi pago.","“Somar para pagar” mostra cada gasto marcado como “a pagar”. Ao marcar como pago, ele sai da soma.","“Somar para pagar” agora mostra também as faturas de cartão (como a do Nubank) e os gastos lançados no mês, por categoria. Cada gasto lançado já entra somado; desmarquem o que não for pagar. Atenção: se as compras do cartão já foram lançadas como gasto, marquem a fatura OU os gastos, não os dois.","Contas: toque no nome da conta e abre uma janela para ajustar valor, vencimento e pagamento do mês (paga ou não, data em que pagaram e valor pago com desconto). Ao marcar “Paga”, a data já vem com o dia de hoje.","Renda: o salário da Pâmala pode ser quinzenal. Em “Renda prevista”, marquem “recebe em 2 vezes” e coloquem dia e valor de cada parte. Depois é só tocar em “Recebi” em cada parte.","Conta com mais de um mês em aberto: ao tocar em “Paguei”, marquem quais meses foram pagos (um ou vários).","Nova aba Renda: lancem cada valor que receberem (alunos, salário, extras). O Caixa do mês passa a usar o que foi recebido de verdade.","“Livre para gastar” virou “Caixa do mês”: diminui a cada conta paga e gasto lançado, e mostra o que falta pagar e a sobra prevista.","Novo no Início: “Somar para pagar”. Atrasados primeiro, depois dívidas e o que deixa no negativo (como o cheque especial) e as contas a vencer. Marquem o que vão pagar e digitem outro valor se negociarem.","A aba Contas agora cabe inteira na tela, sem cortar a coluna Situação.","No Início, toque em qualquer item do detalhe para ajustar o valor ali mesmo ou marcar como quitado.","Em Dívida atrasada, marquem só as dívidas que querem somar para ver o total delas.","A aba em que vocês estão fica amarela."];
+window.CASA_VER="2026-12-09a";
+window.CASA_NOV=["Nova barra embaixo: Início, Custos/gastos/entradas e o 🎤 no meio. O resto (Lançar, Renda, Contas, Dívidas, Histórico, Limites e Agenda) está no botão Mais, numa lista com rolagem separada por assunto.","Nova tela Custos, gastos e entradas: totais do mês e a lista, com filtro Todos, Custos, Gastos ou Entradas. Toque num item para editar.","Voz mais esperta: “Gastei…” vira saída; “Investi…” vai para Investimento; “Paguei 120 da luz” marca a conta Luz como paga (custo de casa); “Mailson recebeu 300 de aluno” vira entrada em Salário Mailson. Se não reconhecer a categoria, você escolhe na própria janela.","Novo botão 🎤 Lançamentos (no meio das abas, embaixo, e em Lançar): toque e fale, por exemplo “Gastei 35 reais na farmácia” ou “Recebi 200 de aluno”. Aparece uma janela para confirmar antes de salvar.","Cada saída agora é separada em Custo (o que a casa precisa), Gasto (o que dá para cortar) ou Custo do trabalho. Já vem marcado pela categoria e dá para trocar. Em Lançar aparece o total de cada um no mês.","Histórico: toquem em várias contas e os resultados vão se juntando embaixo. Toque num resultado para editar ali mesmo (pagamento do mês ou lançamento).","Contas: o botão “📎 Boleto e recibo” embaixo do nome abre uma janela para anexar e ver o boleto e o recibo.","Início, em “ver para onde está indo o dinheiro”: toque num item para editar numa janela. Em Gastos do mês, Educação e Investimento há o botão “+ Novo lançamento”.","A aba Limites agora se chama “Limites para gastos”.","Avisos do Início: toquem no × para fechar. Fica salvo em cada celular, e “Mostrar avisos fechados” traz de volta. Se o valor do aviso mudar, ele aparece de novo.","Contas: o nome da conta agora fica num botão com ✎, para ficar claro que dá para tocar e editar.","Início: toque num aviso de categoria (ex.: “Outros passou do limite”) para ver todos os lançamentos dela no mês. Dá para editar cada um e o limite. O aviso de dívidas atrasadas abre a aba Dívidas.","Lançar: novo “Pago agora?”. Gasto já pago sai como pago; “Não, vou pagar” entra no “Somar para pagar”.","Nova aba Histórico: busquem pelo nome (ex.: Cemig) e aparecem todos os meses dessa conta e os lançamentos com esse nome, pagos e em aberto.","Lançar: nova categoria Moradia, botão “+ Nova categoria” e categorias em ordem alfabética. “Outros” saiu dos gastos.","Toque num lançamento do mês para editar descrição, valor, data, categoria, quem e se já foi pago.","“Somar para pagar” mostra cada gasto marcado como “a pagar”. Ao marcar como pago, ele sai da soma.","“Somar para pagar” agora mostra também as faturas de cartão (como a do Nubank) e os gastos lançados no mês, por categoria. Cada gasto lançado já entra somado; desmarquem o que não for pagar. Atenção: se as compras do cartão já foram lançadas como gasto, marquem a fatura OU os gastos, não os dois.","Contas: toque no nome da conta e abre uma janela para ajustar valor, vencimento e pagamento do mês (paga ou não, data em que pagaram e valor pago com desconto). Ao marcar “Paga”, a data já vem com o dia de hoje.","Renda: o salário da Pâmala pode ser quinzenal. Em “Renda prevista”, marquem “recebe em 2 vezes” e coloquem dia e valor de cada parte. Depois é só tocar em “Recebi” em cada parte.","Conta com mais de um mês em aberto: ao tocar em “Paguei”, marquem quais meses foram pagos (um ou vários).","Nova aba Renda: lancem cada valor que receberem (alunos, salário, extras). O Caixa do mês passa a usar o que foi recebido de verdade.","“Livre para gastar” virou “Caixa do mês”: diminui a cada conta paga e gasto lançado, e mostra o que falta pagar e a sobra prevista.","Novo no Início: “Somar para pagar”. Atrasados primeiro, depois dívidas e o que deixa no negativo (como o cheque especial) e as contas a vencer. Marquem o que vão pagar e digitem outro valor se negociarem.","A aba Contas agora cabe inteira na tela, sem cortar a coluna Situação.","No Início, toque em qualquer item do detalhe para ajustar o valor ali mesmo ou marcar como quitado.","Em Dívida atrasada, marquem só as dívidas que querem somar para ver o total delas.","A aba em que vocês estão fica amarela."];
 (function(){
   function popup(){var m=document.getElementById("modal");if(!m)return;
     document.getElementById("mdTit").textContent="Atualização do site";
