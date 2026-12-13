@@ -301,7 +301,7 @@ input.mini{font-weight:600;width:100%;margin-top:6px}
   <section class="view" id="v-contas">
     <h2>Contas do mês</h2>
     <div id="atrList"></div>
-    <div class="sheet" id="cList"></div>
+    <div id="cList"></div>
     <p class="note">Toque em “Paguei” quando pagar. Dias marcados com “confirmar” foram estimados pelo extrato. Toque no nome da conta para ajustar valor, datas ou pagamento.</p>
     <div class="row" style="margin-top:10px"><button class="btn sec" id="cAddBtn">+ Nova conta</button></div>
   </section>
@@ -711,9 +711,9 @@ function renderMaisAtr(){const el=$("#maisAtr");if(!el)return;const G=grupos(cal
   el.innerHTML=it.length?it.map(x=>`<button type="button" class="mais-r" data-atrk="${esc(x.k)}"><span>${esc(x.n)}</span><b class="neg">${brl(x.v)}</b></button>`).join("")+`<div class="mais-r" style="font-weight:800"><span>Total</span><span class="neg">${brl(G.atrasada.tot)}</span></div>`:`<div class="mais-r"><span>Nenhuma conta atrasada.</span></div>`}
 function renderContas(k){
   const cs=k.contas.slice().sort((a,b)=>(a.dia||99)-(b.dia||99));
-  if(!cs.length){$("#cList").innerHTML=`<div class="empty">Nenhuma conta cadastrada para ${monthLabel(S.mes)}.</div>`;return}
+  if(!cs.length){$("#cList").innerHTML=`<div class="sheet"><div class="empty">Nenhuma conta cadastrada para ${monthLabel(S.mes)}.</div></div>`;return}
   const isCur=S.mes===curMonth,dia=today.getDate();
-  $("#cList").innerHTML=`<table><colgroup><col style="width:15%"><col><col style="width:25%"><col style="width:25%"></colgroup><thead><tr><th>Dia</th><th>Conta</th><th class="v">Valor</th><th class="v">Situação</th></tr></thead><tbody>${cs.map(c=>{
+  const linha=c=>{
     const pago=!!S.pags[c.id];let chip;
     if(pago)chip=`<span class="chip ok">Paga</span>`;
     else if(S.mes<curMonth||(isCur&&c.dia&&c.dia<dia))chip=`<span class="chip bad">Atrasada${c.dia?" · "+diasAtraso(S.mes,c.dia)+" dias":""}</span>`;
@@ -721,10 +721,13 @@ function renderContas(k){
     else chip=`<span class="chip mute">A pagar</span>`;
     const fimTxt=c.fim?` · até ${monthLabel(c.fim).toLowerCase()}`:"";
     return `<tr><td class="num">${c.dia||"—"}${c.diaConfirmado===false?`<span class="sub">confirmar</span>`:""}</td>
-    <td><button class="cname" data-editconta="${esc(c.id)}">${esc(c.nome)}</button><span class="sub">${c.soma===false?"Fatura: já contada nos lançamentos":grupoTxt(c)}${esc(fimTxt)}</span>${anxBtn(c)}</td>
+    <td><button class="cname" data-editconta="${esc(c.id)}">${esc(c.nome)}</button><span class="sub">${c.soma===false?"Fatura: já contada nos lançamentos":grupoTxt(c)}${esc(fimTxt)}</span></td>
     <td class="v">${c.soma===false?"—":brl(valorConta(c))}</td>
-    <td class="v">${chip}${!pago&&mesesAbertos(c,S.mes).length?`<br><span class="chip bad" style="margin-top:4px">+${mesesAbertos(c,S.mes).length} mês em aberto</span>`:""}${S.readOnly?"":`<br><button class="btn ghost" data-pagar="${esc(c.id)}">${pago?"Desfazer":"Paguei"}</button>${pago&&mesesAbertos(c,S.mes).length?`<br><button class="btn ghost" data-mover="${esc(c.id)}">Era de mês atrasado?</button>`:""}`}</td></tr>`}).join("")}
-    <tr class="sum"><td></td><td>Total (pagas ${brl0(k.pagasTot)})</td><td class="v">${brl(k.contasTot)}</td><td></td></tr></tbody></table>`;
+    <td class="v">${chip}${!pago&&mesesAbertos(c,S.mes).length?`<br><span class="chip bad" style="margin-top:4px">+${mesesAbertos(c,S.mes).length} mês em aberto</span>`:""}${S.readOnly?"":`<br><button class="btn ghost" data-pagar="${esc(c.id)}">${pago?"Desfazer":"Paguei"}</button>${pago&&mesesAbertos(c,S.mes).length?`<br><button class="btn ghost" data-mover="${esc(c.id)}">Era de mês atrasado?</button>`:""}`}</td></tr>`};
+  const bloco=(tit,lista,cls)=>{const tot=lista.filter(c=>c.soma!==false).reduce((a,c)=>a+(+valorConta(c)||0),0);
+    return `<div style="text-align:center;margin:16px 0 8px"><div class="sub" style="font-size:15px">${tit} · ${lista.length} conta${lista.length===1?"":"s"}</div><b class="${cls}" style="font-size:24px">${brl(tot)}</b></div>
+    <div class="sheet">${lista.length?`<table><colgroup><col style="width:15%"><col><col style="width:25%"><col style="width:25%"></colgroup><thead><tr><th>Dia</th><th>Conta</th><th class="v">Valor</th><th class="v">Situação</th></tr></thead><tbody>${lista.map(linha).join("")}</tbody></table>`:`<div class="empty">Nenhuma.</div>`}</div>`};
+  $("#cList").innerHTML=bloco("A pagar",cs.filter(c=>!S.pags[c.id]),"neg")+bloco("Pagas",cs.filter(c=>!!S.pags[c.id]),"pos");
 }
 function renderDividas(){
   const ds=[...S.dividas].sort((a,b)=>(a.ordem||0)-(b.ordem||0));
