@@ -952,7 +952,7 @@ function editLanc(l){if(!l||S.readOnly)return;const md=$("#modal"),g=l.tipo==="g
     <div class="field"><label>Quem</label><div class="chips" id="elQ"><button type="button" data-v="Mailson">Mailson</button><button type="button" data-v="Pâmala">Pâmala</button><button type="button" data-v="Sophia">Sophia</button><button type="button" data-v="Sarah">Sarah</button><button type="button" data-v="Casal">Casal</button></div></div>
     ${g?`<div class="field"><label>Esta saída é</label><div class="seg" id="elN"><button type="button" data-v="custo">Custo</button><button type="button" data-v="gasto">Gasto</button><button type="button" data-v="trabalho">Trabalho</button></div></div>`:""}
     ${g?`<div class="field"><label>Situação</label><div class="seg" id="elS"><button type="button" data-v="0">A pagar</button><button type="button" data-v="1">Pago</button></div></div>`:""}
-    <button type="button" class="btn" id="elOk">Salvar</button></div>`;
+    <button type="button" class="btn" id="elOk">Salvar</button>${l.id?`<button type="button" class="btn ghost" id="elDel" style="margin-top:8px;color:var(--bad)">🗑 Apagar este lançamento</button>`:""}</div>`;
   const draw=()=>{[...$("#elQ").children].forEach(b=>b.classList.toggle("on",b.dataset.v===quem));if(g){[...$("#elS").children].forEach(b=>b.classList.toggle("on",(b.dataset.v==="1")===pago));[...$("#elN").children].forEach(b=>b.classList.toggle("on",b.dataset.v===nat))}};draw();
   md.classList.add("on");
   $("#elQ").onclick=e=>{const b=e.target.closest("button");if(b){quem=b.dataset.v;draw()}};
@@ -961,6 +961,9 @@ function editLanc(l){if(!l||S.readOnly)return;const md=$("#modal"),g=l.tipo==="g
   $("#elC").onchange=async()=>{const sel=$("#elC");if(sel.value==="__nova"){const keep={d:$("#elD").value,v:$("#elV").value,dt:$("#elDt").value,q:quem,p:pago};const c=await novaCat(l.tipo);
       editLanc(Object.assign({},l,{desc:keep.d,valor:parseVal(keep.v),data:keep.dt,quem:keep.q,pago:keep.p,cat:c||l.cat,nat:c?natPadrao(c):nat}));return}
     $("#elPBox").hidden=sel.value!=="Educação"};
+  if(l.id)$("#elDel").onclick=async()=>{if(!S.db)return;
+    if(!(await confirma(`Apagar o lançamento <b>${esc(l.desc||l.cat)}</b> de <b>${brl(+l.valor||0)}</b> (${esc(dBR(l.data))})? Não dá para desfazer.`))){editLanc(l);return}
+    try{await S.db.doc("lancamentos/"+l.id).delete();toast("Lançamento apagado");if($("#v-historico").classList.contains("on"))histCarregar()}catch(err){handleWriteErr(err)}};
   $("#elOk").onclick=async()=>{const v=parseVal($("#elV").value);if(!(v>0)){toast("Digite um valor maior que zero");return}if(!S.db)return;
     const data=$("#elDt").value||l.data||todayStr,cat=$("#elC").value;
     const upd={desc:$("#elD").value.trim(),valor:Math.round(v*100)/100,data,mes:data.slice(0,7),cat,quem,para:g&&cat==="Educação"?$("#elP").value:null};if(g){upd.pago=pago;upd.nat=nat}
@@ -1618,8 +1621,8 @@ const RP_OWNER="0HtqKqXRaLN9hQ34QlPmG4nB2fi1", CASA="casa/familia";
 
 <script>
 /* Aviso de atualização do Finanças da Casa */
-window.CASA_VER="2026-12-13m";
-window.CASA_NOV=["Contas do mês em 3 colunas: Contas do mês (total), Pagas e A pagar, cada uma com o total no alto e a que vence primeiro no topo. O botão de anexar boleto e recibo saiu.", "Nova categoria Sacolão (entra como custo). Por voz: falar sacolão, frutas, verduras ou legumes já cai em Sacolão.", "Lançar por voz: “14 e 75” ou “catorze e setenta e cinco” vira R$ 14,75. Se o celular juntar o número (1475), o app entende R$ 14,75 e mostra o botão “Era R$ 1.475,00?”. Para milhar, fale “mil…”."];
+window.CASA_VER="2026-12-15a";
+window.CASA_NOV=["Apagar lançamento: toque no lançamento (em Custos, Gastos ou na lista) e, embaixo do Salvar, toque em “Apagar este lançamento”. Pede confirmação antes de apagar."];
 (function(){
   function popup(){var m=document.getElementById("modal");if(!m)return;
     document.getElementById("mdTit").textContent="Atualização do site";
