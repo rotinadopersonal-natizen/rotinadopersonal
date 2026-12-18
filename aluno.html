@@ -137,6 +137,7 @@ body.m-revista{--bg:#F4F4F2;--surface:#FFFFFF;--fg:#111;--muted:#6B6B6B;--line:#
 .ag-mic{width:100%;margin:0 0 6px}
 .ag-mic.ouv{background:#B3261E;color:#fff;border-color:#B3261E;animation:agP 1s infinite}
 @keyframes agP{0%{box-shadow:0 0 0 0 rgba(179,38,30,.55)}100%{box-shadow:0 0 0 14px rgba(179,38,30,0)}}
+.dst-top{border-radius:16px;overflow:hidden;background:#000}.dst-top video,.dst-top img{display:block;width:100%;max-height:70vh;object-fit:cover;aspect-ratio:4/5}.dst-car{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:10px;padding-bottom:4px;scrollbar-width:none}.dst-car::-webkit-scrollbar{display:none}.dst-car button{flex:0 0 46%;padding:0;border:0;background:none;scroll-snap-align:start;border-radius:14px;overflow:hidden;cursor:pointer}.dst-car img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover}
 </style>
 </head>
 <body>
@@ -158,6 +159,8 @@ let VER=/\/ver$/.test(HSH); /* VER = visão do aluno (só ver, sem editar) */
 const MODS=[["classico","Clássico","Claro, simples e acolhedor","cl"],["atleta","Atleta","Escuro, com capa da sua última foto e seus números em destaque","at"],["revista","Revista","Você na capa de uma revista, com o seu objetivo como manchete","rv"]];
 const CORES=["#E8B931","#D7263D","#2F6FEB","#1FA45B","#E0559B","#7B4BE0","#FF7A1A"];
 function modeloDe(){ const [m,c]=String(P&&P.modelo||"").split(":"); return {m:MODS.some(x=>x[0]===m)?m:"classico",c:CORES.includes(c)?c:""}; }
+setInterval(()=>{ try{ const c=document.getElementById("dstCar"); if(!c||document.hidden||Date.now()<(window.__dstP||0)||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)) return; const b=c.querySelector("button"); if(!b) return; let nx=c.scrollLeft+b.offsetWidth+10; if(nx>c.scrollWidth-c.clientWidth+4) nx=0; c.scrollTo({left:nx,behavior:"smooth"}); }catch(_){} },2800);
+document.addEventListener("touchstart",e=>{ if(e.target.closest&&e.target.closest("#dstCar")) window.__dstP=Date.now()+6000; },{passive:true});
 function rr(){ const a=document.activeElement; if(aba==="perfil"&&a&&a.matches&&a.matches(".inp")) return; render(); }
 let db=null, ref=null, P=null, FOTOS=[], VIDS=[], SES=[], REL=[], aba="perfil", relI=0;
 function toast(t,ms){ const e=$("#toast"); e.textContent=t; e.style.display="block"; clearTimeout(toast.t); toast.t=setTimeout(()=>e.style.display="none",ms||2600); }
@@ -210,6 +213,7 @@ function render(){ const A=$("#app"); if(!P){ return; }
   if(aba==="treinos") body=`<div class="card"><h2>Meus treinos</h2>${SES.length? SES.map(s=>`<div class="ses"><b>${fd(s.d)}</b> ${s.t?`<span class="t">· ${nf(s.t)} kg levantados</span>`:""}${s.cmin?` <span class="t">· ${s.cmin} min de cardio</span>`:""}
     ${(s.ex||[]).map(x=>`<div class="ex ${x.sub?"sb":""}"><span>${x.sub?"↳ ":""}${esc(x.n)}</span><span>${x.s&&x.r?`${x.s}×${x.r}`:x.r?`${x.r} rep.`:""}${x.c?` · ${kg(x.c)}`:""}</span></div>`).join("")}</div>`).join("") : `<p class="vazio">Os seus treinos aparecem aqui sozinhos, depois de cada aula.</p>`}</div>`;
   if(aba==="rel"){ if(relI>=REL.length) relI=0; const r=REL[relI]; body=`<div class="card"><h2>Relatórios do mês</h2>${REL.length?`<div class="relsel">${REL.map((x,i)=>{ const [y,m]=x.ym.split("-").map(Number); return `<button class="btn s ${i===relI?"p":""}" data-rel="${i}">${MS[m-1]} ${y}</button>`; }).join("")}</div><div class="relw">${r.h}</div>` : `<p class="vazio">O relatório do mês aparece aqui sozinho.</p>`}</div>`; }
+  if(aba==="perfil"){ const v0=VIDS[0]; const dst=(v0||FOTOS.length)? `<div class="card dst"><h2>✨ Em destaque</h2><div class="dst-top">${v0?`<video src="${ROBO}/video/${encodeURIComponent(v0.k)}" autoplay muted loop playsinline controls preload="metadata"></video>`:`<img src="${esc(FOTOS[0].d)}" alt="Foto em destaque">`}</div>${FOTOS.length>(v0?0:1)?`<div class="dst-car" id="dstCar">${FOTOS.slice(v0?0:1).map(f=>`<button data-vfoto="${esc(f.id)}"><img src="${esc(f.d)}" alt="Foto" loading="lazy"></button>`).join("")}</div>`:""}${VER?"":`<p class="sub" style="margin-top:8px">O vídeo mais recente fica em cima e as fotos passam sozinhas. Para mudar, use as abas 📷 Fotos e 🎬 Vídeos.</p>`}</div>` : (VER?"":`<div class="card dst"><h2>✨ Em destaque</h2><p class="vazio">Coloque um vídeo em 🎬 Vídeos e fotos em 📷 Fotos: o vídeo aparece aqui em cima e as fotos passam sozinhas embaixo.</p></div>`); body=dst+body; }
   A.innerHTML=head+`<nav class="tabs">${tabs.map(([k,n])=>`<button class="${aba===k?"on":""}" data-aba="${k}">${n}</button>`).join("")}</nav>`+body+`<p class="rod">Rotina do Personal</p>`; }
 
 async function carregar(){
