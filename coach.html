@@ -110,10 +110,11 @@ td.n input{text-align:left;min-width:92px;width:104px}
 </div>
 <div class="modal" id="modal" hidden><div class="box"><p id="mTxt"></p><input id="mIn" hidden><div class="btns"><button class="btn" id="mNo" type="button">Cancelar</button><button class="btn pri" id="mOk" type="button">Confirmar</button></div></div></div>
 
-<script>/* vigia: se em 12 s ainda estiver em "Abrindo…", mostra o motivo (antes dos outros arquivos, para funcionar mesmo se algum travar) */
+<script>window.__cp="0"; window.__er=[]; window.addEventListener("error",function(e){ window.__er.push((e.message||"erro")+" (linha "+(e.lineno||"?")+")"); }); window.addEventListener("unhandledrejection",function(e){ var r=e.reason; window.__er.push("promessa: "+((r&&(r.code||r.message))||r)); });
+/* vigia: se em 12 s ainda estiver em "Abrindo…", mostra o motivo (antes dos outros arquivos, para funcionar mesmo se algum travar) */
 setTimeout(function(){ var g=document.getElementById("gate"); if(!g||g.hidden||g.textContent.indexOf("Abrindo")<0) return;
   var fb=window.firebase, q=[!window.RP_FIREBASE&&"configuração", !fb&&"sistema de login", fb&&!fb.auth&&"login", fb&&!fb.firestore&&"banco de dados"].filter(Boolean);
-  g.innerHTML="A página está demorando para abrir."+(q.length?"<br>Não carregou: "+q.join(", ")+".":"<br>O login não respondeu.")+"<br>Me mande um print desta tela.<div class=\"btns\"><button class=\"btn pri\" type=\"button\" onclick=\"location.replace(\'coach.html?v=\'+Date.now())\">Tentar de novo</button><a class=\"btn\" href=\"index.html\" style=\"text-decoration:none\">Voltar à Rotina</a></div>"; },12000);
+  g.innerHTML="A página está demorando para abrir."+(q.length?"<br>Não carregou: "+q.join(", ")+".":"<br>O login não respondeu.")+"<br><small style=\"font-size:12px;opacity:.7\">etapa "+window.__cp+(window.__er.length?" · "+String(window.__er.slice(0,3).join(" | ")).replace(/</g,"&lt;"):"")+"</small><br>Me mande um print desta tela.<div class=\"btns\"><button class=\"btn pri\" type=\"button\" onclick=\"location.replace(\'coach.html?v=\'+Date.now())\">Tentar de novo</button><a class=\"btn\" href=\"index.html\" style=\"text-decoration:none\">Voltar à Rotina</a></div>"; },25000);
 </script>
 <script src="config.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -121,7 +122,7 @@ setTimeout(function(){ var g=document.getElementById("gate"); if(!g||g.hidden||g
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
 (function(){
-"use strict";
+"use strict"; window.__cp="a";
 var OWNER="0HtqKqXRaLN9hQ34QlPmG4nB2fi1", LS="rp_coach_testes";
 var $=function(s,r){return (r||document).querySelector(s)};
 var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
@@ -400,20 +401,24 @@ function falha(msg){ var g=$("#gate"); g.hidden=false; $("#app").hidden=true; g.
 window.addEventListener("error",function(e){ if(!S) falha("Não consegui abrir a página ("+esc(e.message||"erro")+").<br>Me mande um print desta tela."); });
 var started=false, editou=false;
 function abrir(d,msg){ if(started) return; started=true; try{ start(d); }catch(e){ falha("Não consegui abrir a página ("+esc(e.message||"erro")+").<br>Me mande um print desta tela."); return; } if(msg) $("#save").textContent=msg; }
-try{ firebase.initializeApp(window.RP_FIREBASE); }catch(e){}
+window.__cp="1"; try{ firebase.initializeApp(window.RP_FIREBASE); }catch(e){ window.__er.push("init: "+e.message); }
 var auth, fs;
 try{ auth=firebase.auth(); fs=firebase.firestore(); try{ fs.enablePersistence({synchronizeTabs:true}).catch(function(){}); }catch(_){} }
 catch(e){ falha("Não consegui carregar o sistema. Confira a internet e tente de novo."); return; }
-var tAuth=setTimeout(function(){ if(!started) falha("Não encontrei o seu login.<br>Entre na Rotina do Personal e toque de novo em Testes Coach."); },10000);
-auth.onAuthStateChanged(function(u){ clearTimeout(tAuth);
-  if(!u||u.uid!==OWNER){ location.replace("index.html"); return; }
+window.__cp="2"; var authOk=false;
+/* se o login demorar mais de 5 s, abre com o que está no aparelho (salva no celular) e sobe para a nuvem quando o login responder */
+var tAuth=setTimeout(function(){ if(started||authOk) return; var c=null; try{ c=JSON.parse(localStorage.getItem(LS)||"null"); }catch(e){} abrir(c,"Aguardando o login… salvando no aparelho");
+  setTimeout(function(){ if(!authOk) $("#save").textContent="Login não respondeu · salvando só no aparelho (etapa "+window.__cp+")"; },20000); },5000);
+auth.onAuthStateChanged(function(u){ window.__cp="3"+(u?(u.uid===OWNER?"d":"o"):"n"); clearTimeout(tAuth);
+  if(!u||u.uid!==OWNER){ location.replace("index.html"); return; } authOk=true;
   DOC=fs.doc("data/users/"+u.uid+"/coach/testes");
   var cache=null; try{ cache=JSON.parse(localStorage.getItem(LS)||"null"); }catch(e){}
   /* não espera a nuvem mais de 4 s: abre com o que tem no aparelho e atualiza quando a nuvem responder */
-  var tCloud=setTimeout(function(){ abrir(cache,"Buscando na nuvem…"); },4000);
+  window.__cp+="4"; var tCloud=setTimeout(function(){ abrir(cache,"Buscando na nuvem…"); if(started) $("#save").textContent="Buscando na nuvem…"; },4000);
   DOC.get().then(function(s){ clearTimeout(tCloud); var d=null; if(s.exists){ try{ d=JSON.parse(s.data().json); }catch(e){} }
       if(!started){ abrir(d||cache,"Salvo ✓"); return; }
-      if(d&&!editou){ var tab=S.tab; S=d; S.tab=tab; drawTabs(); draw(); } $("#save").textContent="Salvo ✓"; })
+      if(editou){ DOC.set({json:JSON.stringify(S),em:Date.now()}).then(function(){ $("#save").textContent="Salvo ✓"; }).catch(function(){ $("#save").textContent="Salvo só no aparelho"; }); return; }
+      if(d){ var tab=S.tab; S=d; S.tab=tab; drawTabs(); draw(); } $("#save").textContent="Salvo ✓"; })
     .catch(function(e){ clearTimeout(tCloud); abrir(cache,"Sem internet: usando o aparelho"); if(started&&e&&e.code==="permission-denied") $("#save").textContent="Sem permissão na nuvem"; });
 });
 })();
