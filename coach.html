@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#14161b">
+<link rel="icon" href="icon-192.png">
+<title>Testes Coach · Rotina do Personal</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--fg:#17181c;--mut:#61646d;--line:#dedad0;--gold:#d4a24c;--gold2:#8a6420;--dark:#14161b;
+  --tst:#fde8e8;--tstb:#f2b8b5;--ok:#1f7a45;--okb:#dcefe2;--bad:#b3261e;--badb:#f8dcd9;--warn:#8a5a00;--warnb:#fbecd2}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+.top{position:sticky;top:0;z-index:20;background:var(--dark);color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;text-align:center}
+.top a{position:absolute;left:12px;bottom:12px;color:var(--gold);text-decoration:none;font-weight:700}
+.top h1{margin:0;font-size:18px}
+.top small{display:block;color:#c9c4b8;font-size:12px}
+.save{position:absolute;right:12px;bottom:13px;font-size:12px;color:#c9c4b8}
+.tabs{position:sticky;top:calc(58px + env(safe-area-inset-top,0px));z-index:19;display:flex;gap:8px;overflow-x:auto;padding:10px 12px;background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{position:relative;flex:none;border:1px solid var(--tstb);background:var(--tst);border-radius:12px;padding:9px 30px 9px 12px;font-weight:700;font-size:14px;min-height:42px}
+.tab::after{content:"teste";position:absolute;right:6px;top:4px;font-size:9px;font-weight:600;color:var(--bad)}
+.tab[aria-selected="true"]{background:var(--dark);color:#fff;border-color:var(--dark)}
+.tab[aria-selected="true"]::after{color:#f2b8b5}
+.tab.sep{margin-left:10px}
+.wrap{max-width:900px;margin:0 auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 12px}
+.card h2{margin:0 0 4px;font-size:17px;text-align:center}
+.card h3{margin:12px 0 6px;font-size:15px;text-align:center}
+.card p.d{margin:0 0 10px;color:var(--mut);font-size:13px;text-align:center}
+.sub{font-size:12px;color:var(--mut)}
+.center{text-align:center}
+.btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;font-weight:700;min-height:42px}
+.btn.pri{background:var(--gold);border-color:var(--gold);color:var(--dark)}
+.btn.del{background:#fff;border-color:var(--badb);color:var(--bad)}
+.sel{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+.sel select{min-height:42px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:#fff;max-width:100%}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:max-content;min-width:100%;font-size:13.5px}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:6px 8px;text-align:center;white-space:nowrap}
+th{background:#f0ece2;font-size:12px;font-weight:700;color:#3b3d44}
+td.n,th.n{position:sticky;left:0;background:#fff;z-index:1;text-align:left}
+th.n{background:#f0ece2;z-index:2}
+tr:last-child td{border-bottom:0}
+td input{width:100%;min-width:70px;border:1px solid var(--line);border-radius:7px;padding:6px;text-align:center;background:#fffdf7}
+td.n{white-space:normal;max-width:150px;min-width:96px}
+td.n input{text-align:left;min-width:92px;width:104px}
+.out{font-variant-numeric:tabular-nums;font-weight:600}
+.f{display:grid;gap:4px;margin:6px 0}
+.f label{font-size:12.5px;font-weight:700;color:#3b3d44}
+.f input,.f select,.f textarea{width:100%;min-height:40px;border:1px solid var(--line);border-radius:9px;padding:7px 9px;background:#fffdf7}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.day{border:1px solid var(--line);border-radius:12px;margin:0 0 10px;overflow:hidden}
+.day>summary{list-style:none;padding:11px 12px;font-weight:800;background:#f0ece2;cursor:pointer;text-align:center}
+.day>summary::-webkit-details-marker{display:none}
+.day .in{padding:6px 12px 10px}
+.it{border-top:1px dashed var(--line);padding:8px 0}
+.it:first-child{border-top:0}
+.it b{display:block;text-align:center;margin-bottom:2px}
+.it .rest{display:block;text-align:center;font-size:12px;color:var(--mut);margin-top:4px}
+.sess{margin:8px 0 2px;text-align:center;font-size:12px;font-weight:800;color:var(--gold2);background:#fbf3e2;border-radius:8px;padding:5px}
+.note{background:var(--warnb);color:#5a3c00;border-radius:10px;padding:8px 10px;font-size:13px;margin:8px 0;text-align:center}
+.lv{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800}
+.lv.b{background:#eceae4;color:#4a4b50}.lv.a{background:#dceaff;color:#14407e}.lv.e{background:#e9defa;color:#4b2a86}.lv.el{background:#f6e3b8;color:#6b4700}
+.okt{color:var(--ok);font-weight:700}.badt{color:var(--bad);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;font-size:13px;font-weight:600;min-height:36px}
+.chip[aria-pressed="true"]{background:var(--dark);color:#fff;border-color:var(--dark)}
+.bars{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:150px;margin:10px 0 4px}
+.bar{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:11px}
+.bar i{display:block;width:70%;background:var(--gold);border-radius:6px 6px 0 0;min-height:2px}
+.bar span{margin-top:3px;color:var(--mut)}
+.bar em{font-style:normal;font-weight:700;font-size:11px;margin-bottom:2px}
+.tot{font-size:22px;font-weight:800;text-align:center}
+.ref{font-size:13px}
+.ref dt{font-weight:800;margin-top:8px}
+.ref dd{margin:2px 0 0}
+.ph{border:1px solid var(--line);border-radius:12px;margin:0 0 10px;overflow:hidden}
+.ph>summary{list-style:none;padding:11px 12px;font-weight:800;background:#f0ece2;cursor:pointer;text-align:center}
+.ph>summary::-webkit-details-marker{display:none}
+.ph .in{padding:4px 12px 10px}
+.kv{display:grid;gap:2px;padding:7px 0;border-top:1px dashed var(--line)}
+.kv:first-child{border-top:0}
+.kv span{font-size:12px;font-weight:800;color:var(--gold2);text-transform:uppercase;letter-spacing:.02em}
+.kv div{white-space:pre-line}
+.modal{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal .box{background:#fff;border-radius:16px;padding:16px;width:min(92vw,400px);text-align:center}
+.modal .box p{margin:0 0 12px;font-weight:700}
+.modal input{width:100%;min-height:42px;border:1px solid var(--line);border-radius:10px;padding:8px;margin:0 0 12px}
+#gate{padding:60px 20px;text-align:center;color:var(--mut)}
+</style>
+</head>
+<body>
+<header class="top">
+  <a href="index.html">‹ Rotina</a>
+  <h1>Testes Coach</h1>
+  <small>Área de teste · só no seu acesso</small>
+  <span class="save" id="save"></span>
+</header>
+<div id="gate">Abrindo…</div>
+<div id="app" hidden>
+  <nav class="tabs" id="tabs" role="tablist"></nav>
+  <main class="wrap" id="main"></main>
+</div>
+<div class="modal" id="modal" hidden><div class="box"><p id="mTxt"></p><input id="mIn" hidden><div class="btns"><button class="btn" id="mNo" type="button">Cancelar</button><button class="btn pri" id="mOk" type="button">Confirmar</button></div></div></div>
+
+<script src="config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+(function(){
+"use strict";
+var OWNER="0HtqKqXRaLN9hQ34QlPmG4nB2fi1", LS="rp_coach_testes";
+var $=function(s,r){return (r||document).querySelector(s)};
+var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+var uid=function(){return Math.random().toString(36).slice(2,9)};
+
+/* ---------- tempo e números ---------- */
+function parseT(v){ v=String(v==null?"":v).trim().replace(",","."); if(!v) return null;
+  if(/^\d+(\.\d+)?$/.test(v)){ var n=v.split(".")[0]; if(n.length<=2) return +v; var s=+n.slice(-2), m=+n.slice(0,-2); return m*60+s; }
+  var p=v.split(":"); if(p.length<2||p.length>3) return null; var t=0; for(var i=0;i<p.length;i++){ var x=parseFloat(p[i]); if(isNaN(x)) return null; t=t*60+x; } return t; }
+function fmtT(s,dec){ if(s==null||!isFinite(s)) return ""; if(dec){ var tt=Math.round(s*10)/10, m=Math.floor(tt/60), r=(tt-m*60).toFixed(1); if(r.length<4) r="0"+r; return m+":"+r; }
+  var x=Math.round(s), h=Math.floor(x/3600), mm=Math.floor((x%3600)/60), ss=x%60; return (h?h+":"+String(mm).padStart(2,"0"):mm)+":"+String(ss).padStart(2,"0"); }
+function num(v){ if(v==null||v==="") return null; var n=parseFloat(String(v).replace(",",".")); return isNaN(n)?null:n; }
+function f2(n,d){ if(n==null||!isFinite(n)) return ""; return n.toLocaleString("pt-BR",{minimumFractionDigits:d==null?2:d,maximumFractionDigits:d==null?2:d}); }
+function pct(n){ return n==null||!isFinite(n)?"":f2(n*100,1)+"%"; }
+
+/* ---------- modal Confirma? ---------- */
+function ask(txt,withInput,val){ return new Promise(function(res){ var m=$("#modal"),i=$("#mIn"); $("#mTxt").textContent=txt; i.hidden=!withInput; i.value=val||""; m.hidden=false; if(withInput) setTimeout(function(){i.focus()},50);
+  $("#mOk").onclick=function(){ m.hidden=true; res(withInput?(i.value.trim()||null):true); }; $("#mNo").onclick=function(){ m.hidden=true; res(withInput?null:false); }; }); }
+
+/* ---------- dados ---------- */
+var PSE_OP=["1 - 2 (FC 50% - 60%)","2 - 3 (FC 60% - 70%)","4 - 6 (FC 70% - 80%)","5 - 7 (FC 80% - 90%)","8 - 10 (FC 90% - 100%)"];
+var SIST_OP=["ATP - CP","Alático","Lático","Aeróbio"], ELEM_OP=["Monoestrutural (M)","Weightlifting (W)","Gymnastic (G)"], PADR_OP=["Agachar","Erguer","Empurrar","Puxar","Potência","CORE"], QTD_OP=["Single","Couplet","Triplet",">= 4"], MET_OP=["For Time","Amrap","EMOM","Death By"];
+var DIAS=["Segunda","Terça","Quarta","Quinta","Sexta","Sábado","Domingo"];
+function semanaVazia(nome){ return {id:uid(),nome:nome,dias:DIAS.map(function(){return {pse:"",sist:[],elem:[],padr:[],qtd:"",met:"",dur:""}})}; }
+function semanaExemplo(){ var w=semanaVazia("Semana exemplo (planilha)"); var d=w.dias;
+  d[0]={pse:PSE_OP[2],sist:["Aeróbio","Lático"],elem:["Gymnastic (G)","Monoestrutural (M)"],padr:["Agachar","Empurrar","CORE"],qtd:">= 4",met:"Amrap",dur:"40"};
+  d[1]={pse:PSE_OP[4],sist:["ATP - CP","Alático"],elem:[],padr:["Agachar","Erguer"],qtd:"",met:"",dur:"20"};
+  d[2]={pse:PSE_OP[2],sist:["Alático","Lático"],elem:["Monoestrutural (M)"],padr:[],qtd:"",met:"",dur:"60"};
+  d[3]={pse:PSE_OP[1],sist:["Alático"],elem:["Weightlifting (W)","Monoestrutural (M)"],padr:[],qtd:"",met:"",dur:"60"};
+  d[4]={pse:PSE_OP[0],sist:["Alático"],elem:[],padr:[],qtd:"",met:"",dur:"60"};
+  d[5]={pse:PSE_OP[3],sist:["Alático"],elem:[],padr:[],qtd:"",met:"",dur:"60"};
+  d[6]={pse:PSE_OP[4],sist:["Alático"],elem:[],padr:[],qtd:"",met:"",dur:"60"}; return w; }
+var PROG_DIAS=["Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
+function progPadrao(){ return [
+  {t:"PSE na semana",l:[["(5-7) 70% - 80% FC","(8-10) 80% - 90% FC","(5-7) 70% - 80% FC","(8-10) 80% - 90% FC","(5-7) 70% - 80% FC","(5-7) 70% - 80% FC"]]},
+  {t:"Sistemas energéticos (fase 1)",l:[["ATP / Força","ATP / Força","Recovery ativo","ATP / Força","Aeróbio",""],["Aeróbio conditioning","Anaeróbio (lactic / alactic)","","Aeróbio power","","Aeróbio power (lactic / alactic)"]]},
+  {t:"Elementos",l:[["M","GW","MGW","MG","W",""]]},
+  {t:"Padrão de funções",l:[["Squat / Push","Push / Hinge","Pull / Squat","Hinge / Push","Squat / Push",""],["Single","Couplet","Triplet","Couplet","Single",""]]},
+  {t:"WOD / Metcon: prioridade",l:[["Volume","Tarefa","Volume","Velocidade","Peso",""]]},
+  {t:"Metcon: duração",l:[["10 a 30 min","2 a 8 min","10 a 30 min","2 a 8 min","10 a 30 min","10 a 40 min"]]} ]; }
+function labVazio(nome){ return {id:uid(),nome:nome,cad:{},s1:{},s2:{},man:{}}; }
+function forcaExemplo(){ return {id:uid(),nome:"Exemplo (planilha)",peso:"65",sexo:"Masculino",idade:"30",rm:{bs:"135",fs:"130",dl:"160",pc:"125",ps:"80",thr:"100",scj:"110",ss:"90",sc:"110",cgbp:"90",sdb:"",wpu:"38",sp:"62"},sp:{r1000:"4:35",r2000:"7:20",r3000:"17:00",r5000:"26:32",b30:"15",b10:"45",b30m:"155"}}; }
+function novo(){ return {v:1,remo:[{id:uid(),nome:"Mailson",t:"8:30"}],lab:{sel:null,lista:[]},forca:{sel:null,lista:[forcaExemplo()]},ctrl:{sel:null,lista:[semanaExemplo()]},prog:progPadrao(),tab:"remo"}; }
+var S=null, DOC=null, tSave=null;
+function salvar(){ try{ localStorage.setItem(LS,JSON.stringify(S)); }catch(e){} $("#save").textContent="Salvando…"; clearTimeout(tSave);
+  tSave=setTimeout(function(){ if(!DOC) return; DOC.set({json:JSON.stringify(S),em:Date.now()}).then(function(){ $("#save").textContent="Salvo ✓"; }).catch(function(){ $("#save").textContent="Sem internet: salvo no aparelho"; }); },1000); }
+
+/* ---------- abas ---------- */
+var TABS=[["remo","Remo: vVo2 e Limiares"],["lab","Testes The Lab"],["forca","Força e Potência"],["ctrl","Controle Semanal"],["prog","Programação Semanal"],["estr","Estrutura de treinos"]];
+function drawTabs(){ $("#tabs").innerHTML=TABS.map(function(t,i){ return '<button class="tab'+(t[0]==="estr"?" sep":"")+'" role="tab" type="button" data-t="'+t[0]+'" aria-selected="'+(S.tab===t[0])+'">'+t[1]+'</button>'; }).join("");
+  $("#tabs").onclick=function(e){ var b=e.target.closest(".tab"); if(!b) return; S.tab=b.dataset.t; salvar(); drawTabs(); draw(); window.scrollTo(0,0); }; }
+function draw(){ var M0=$("#main"); M0.oninput=M0.onchange=M0.onclick=null; var f={remo:drawRemo,lab:drawLab,forca:drawForca,ctrl:drawCtrl,prog:drawProg,estr:drawEstr}[S.tab]||drawRemo; f(); }
+
+/* seletor de registros (alunos / semanas) */
+function seletor(box,lista,selKey,rotulo,criar,redraw){ var cur=lista.find(function(x){return x.id===box.sel})||lista[0]; if(cur) box.sel=cur.id;
+  var h='<div class="sel"><select id="selR">'+lista.map(function(x){return '<option value="'+x.id+'"'+(cur&&x.id===cur.id?" selected":"")+'>'+esc(x.nome)+'</option>'}).join("")+'</select></div><div class="btns"><button class="btn pri" type="button" id="selAdd">+ Novo '+rotulo+'</button>'+(cur?'<button class="btn" type="button" id="selRen">Renomear</button><button class="btn del" type="button" id="selDel">Excluir</button>':'')+'</div>';
+  setTimeout(function(){ var s=$("#selR"); if(s) s.onchange=function(){ box.sel=s.value; salvar(); redraw(); };
+    $("#selAdd").onclick=function(){ ask("Confirma criar um novo "+rotulo+"? Digite o nome:",true,"").then(function(n){ if(!n) return; var x=criar(n); lista.push(x); box.sel=x.id; salvar(); redraw(); }); };
+    if(cur){ $("#selRen").onclick=function(){ ask("Novo nome:",true,cur.nome).then(function(n){ if(!n) return; cur.nome=n; salvar(); redraw(); }); };
+      $("#selDel").onclick=function(){ ask("Confirma excluir \""+cur.nome+"\"? Não dá para desfazer.").then(function(ok){ if(!ok) return; lista.splice(lista.indexOf(cur),1); box.sel=lista[0]?lista[0].id:null; salvar(); redraw(); }); }; } },0);
+  return {html:h,cur:cur}; }
+
+/* ===================== 1. REMO ===================== */
+var PCTS=[.5,.6,.7,.8,.9,.92,.96,1,1.1,1.2,1.3,1.4,1.5];
+function remoCalc(t){ var T=parseT(t); if(!T||T<60) return null; var P=T/4, Pi=Math.round(P), W=2.8/Math.pow(P/500,3), pw=function(w){return 500*Math.pow(2.8/w,1/3)};
+  var r={T:T,P:P,W:W,vv:PCTS.map(function(k){return Pi/Math.pow(k,1/3)}),mas:2000/T};
+  r.w10=W*1.73; r.p10=pw(r.w10); r.w60=W*1.53; r.p60=pw(r.w60); r.w6k=W*.85; r.p6k=pw(r.w6k); r.wh=W*.76; r.ph=pw(r.wh);
+  r.d10=500/r.p10*10; r.d60=500/r.p60*60; r.t6k=r.p6k*12; r.dh=500/r.ph*3600;
+  r.ae=Pi/.87; r.ap=Pi/.89; r.ll=Pi/.94; r.ane=Pi; r.anp=Pi/1.02; return r; }
+function drawRemo(){ var L=S.remo, M=$("#main");
+  var rows=L.map(function(a,i){ return '<tr data-i="'+i+'"><td class="n"><input data-k="nome" value="'+esc(a.nome)+'" placeholder="Nome"></td><td><input data-k="t" value="'+esc(a.t)+'" placeholder="7:30" inputmode="text"></td>'; });
+  var h='<div class="card"><h2>Cálculo da vVo2 (velocidade no VO2máx)</h2><p class="d">Digite o tempo do 2k no remo (ex.: 7:45). Tudo abaixo é calculado sozinho.</p>'+
+   '<div class="scroll"><table><thead><tr><th class="n">Atleta</th><th>2k for time</th><th>Pace médio = vVo2</th>'+PCTS.map(function(k){return '<th>@ '+Math.round(k*100)+'%</th>'}).join("")+'<th></th></tr></thead><tbody id="rvB">'+
+   rows.map(function(r,i){ return r+'<td class="out" data-o="p"></td>'+PCTS.map(function(_,j){return '<td class="out" data-o="v'+j+'"></td>'}).join("")+'<td><button class="btn del" type="button" data-del="'+i+'" style="min-height:32px;padding:4px 9px">✕</button></td></tr>'; }).join("")+
+   '</tbody></table></div><div class="btns"><button class="btn pri" type="button" id="rAdd">+ Atleta</button></div><p class="sub center">Pace por 500 m.</p></div>';
+  h+='<div class="card"><h2>Faixas de treinamento</h2><div class="scroll"><table><thead><tr><th class="n">Faixa</th><th>Via energética</th><th>SPM (voga)</th><th>Objetivo</th><th>PSE</th></tr></thead><tbody>'+
+   [["AE","Aerobic Endurance","18-20","Condicionamento cardiovascular (CV) geral","PSE 1-3: relaxado"],["AP","Aerobic Power","20-24","Aumentar o nível do condicionamento CV","PSE 4-5: sensação de aquecimento; FC e respiração aumentando"],["LL","Limiar de Lactato","24-28","Tolerância física e mental","PSE 6-7: FC e respiração elevadas; começando a suar; respiração pesada"],["AnE","Anaerobic Endurance","28-32","Aumentar o débito cardíaco e a entrega de oxigênio aos músculos sob estresse intenso","PSE 8-9: estressado; suando bastante; ofegante"],["AnP","Anaerobic Power","32+","Aumentar a velocidade; acostumar o corpo a trabalhar sem oxigênio","PSE 10: suando muito; muito estressado"]].map(function(r){return '<tr><td class="n"><b>'+r[0]+'</b></td><td>'+r[1]+'</td><td>'+r[2]+'</td><td style="white-space:normal;min-width:180px">'+r[3]+'</td><td style="white-space:normal;min-width:180px">'+r[4]+'</td></tr>'}).join("")+'</tbody></table></div></div>';
+  h+='<div class="card"><h2>Limiares energéticos (watts e paces)</h2><p class="d">A partir do 2k (inclui a Tabela de Jensen).</p><div class="scroll"><table><thead><tr><th class="n">Atleta</th><th>2k</th><th>Pace médio</th><th>Watts</th><th>10 s (W)</th><th>10 s (pace)</th><th>10 s (m)</th><th>60 s (W)</th><th>60 s (pace)</th><th>60 s (m)</th><th>6k (W)</th><th>6k (pace)</th><th>6k (tempo)</th><th>60 min (W)</th><th>60 min (pace)</th><th>60 min (m)</th></tr></thead><tbody>'+
+   L.map(function(a,i){return '<tr data-i="'+i+'"><td class="n" data-o="nm"></td>'+["t2","p","w","w10","p10","d10","w60","p60","d60","w6k","p6k","t6k","wh","ph","dh"].map(function(k){return '<td class="out" data-o="'+k+'"></td>'}).join("")+'</tr>'}).join("")+'</tbody></table></div></div>';
+  h+='<div class="card"><h2>Guia de treinamento nas fraquezas por pace</h2><p class="d">Para um atleta médio: AE 30 a 45 min · AP 15 a 20 min · LL 7 a 10 min · AnE 2 a 4 min · AnP 45 a 90 s.</p><div class="scroll"><table><thead><tr><th class="n">Atleta</th><th>2k</th><th>MAS (m/s)</th><th>Aerobic Endurance</th><th>Aerobic Power</th><th>Limiar de Lactato</th><th>Anaerobic Endurance (pace ≤)</th><th>Anaerobic Power (pace ≥)</th></tr></thead><tbody>'+
+   L.map(function(a,i){return '<tr data-i="'+i+'"><td class="n" data-o="nm"></td>'+["t2","mas","ae","ap","ll","ane","anp"].map(function(k){return '<td class="out" data-o="'+k+'"></td>'}).join("")+'</tr>'}).join("")+'</tbody></table></div></div>';
+  M.innerHTML=h;
+  M.oninput=function(e){ var inp=e.target, tr=inp.closest("tr[data-i]"); if(!tr||!inp.dataset.k) return; L[+tr.dataset.i][inp.dataset.k]=inp.value; salvar(); calcRemo(); };
+  M.onclick=function(e){ var d=e.target.closest("[data-del]"); if(d){ var a=L[+d.dataset.del]; ask("Confirma excluir "+(a.nome||"este atleta")+"?").then(function(ok){ if(!ok) return; L.splice(+d.dataset.del,1); salvar(); drawRemo(); }); return; }
+    if(e.target.id==="rAdd") ask("Confirma adicionar um novo atleta?").then(function(ok){ if(!ok) return; L.push({id:uid(),nome:"",t:""}); salvar(); drawRemo(); }); };
+  calcRemo(); }
+function calcRemo(){ var M=$("#main"); S.remo.forEach(function(a,i){ var r=remoCalc(a.t);
+  M.querySelectorAll('tr[data-i="'+i+'"]').forEach(function(tr){ tr.querySelectorAll("[data-o]").forEach(function(td){ var k=td.dataset.o, v="";
+    if(k==="nm") v=esc(a.nome); else if(r){ if(k==="p") v=fmtT(r.P,1)+"/500m"; else if(k[0]==="v"&&/^v\d+$/.test(k)) v=fmtT(r.vv[+k.slice(1)]); else if(k==="t2") v=fmtT(r.T); else if(k==="w") v=f2(r.W);
+      else if(/^w(10|60|6k|h)$/.test(k)) v=f2(r[k]); else if(/^p(10|60|6k|h)$/.test(k)) v=fmtT(r[k]); else if(/^d/.test(k)) v=f2(r[k],0)+" m"; else if(k==="t6k") v=fmtT(r.t6k);
+      else if(k==="mas") v=f2(r.mas,2); else if(k==="ane") v="≤ "+fmtT(r.ane); else if(k==="anp") v="≥ "+fmtT(r.anp); else if(r[k]!=null) v=fmtT(r[k]); }
+    else if(k!=="nm"&&a.t) v="—"; td.innerHTML=v; }); }); }); }
+
+/* ===================== 2. TESTES THE LAB ===================== */
+var S1=[
+ {d:"Segunda",it:[["squatClean","Squat Clean (encontrar 1RM)",["carga"],"Rest 8' a 10'"],["backSquat","Back Squat (encontrar 1RM)",["carga"],"Rest 8' a 10'"],["bsAmrap","Amrap 1' · máx. Back Squat 85%",["reps"],""],["strictPress","Strict Press (encontrar 1RM)",["carga"],"Rest 8' a 10'"],["spAmrap","Amrap 1' · Strict Press 85%",["reps"],"Rest 4 a 6 horas · outra sessão"],["row2k","Row 2 km for time",["tempo","watts","cal"],"",1]]},
+ {d:"Terça",it:[["bench","Bench Press (encontrar 1RM)",["carga"],"Rest 8' a 10'"],["benchAmrap","Amrap 1' · máx. Bench Press 85%",["reps"],"Rest 8' a 10'"],["pushPress","Push Press (encontrar 1RM)",["carga"],"Rest 8' a 10'"],["wPullUp","Weighted Pull Up (encontrar 1RM)",["carga"],"Rest 8' a 10'"],["puAmrap","Amrap 1' · máx. Pull Ups 85%",["reps"],"Rest 4 a 6 horas · outra sessão"],["bike10","Aqueça 3 a 5 min · Amrap 10' Air Bike (bike no regressivo)",["dist","rpm","cal"],"",1]]},
+ {d:"Quarta",rest:1,it:[]},
+ {d:"Quinta",it:[["powerSnatch","Power Snatch (encontrar 1RM)",["carga"],"Rest 8' a 10'"],["cj","Clean & Jerk (encontrar 1RM)",["carga"],"Rest 8' a 10'"],["kipPU","Max Pull Ups unbroken (kipping ou butterfly)",["reps"],"Rest 4 a 6 horas · outra sessão"],["bike3","Aqueça 3 a 5 min · Amrap 3' Air Bike (bike no regressivo)",["dist","rpm","cal"],"",1]]},
+ {d:"Sexta",it:[["strictRMU","Max unbroken Strict Ring Muscle Ups",["reps"],"Rest 5'"],["strictHSPU","Max unbroken Strict HSPU",["reps"],"Rest 5'"],["kipHSPU","Máx. Kipping HSPU unbroken",["reps"],"Rest 5'"],["wRingDip","Weighted Ring Dip (encontrar 1RM)",["carga"],"Rest 5'"],["kipRingDip","Max Kipping Ring Dips",["reps"],"Rest 4 a 6 horas · outra sessão"],["row6k","Row 6k for time",["tempo","watts","cal"],"",1]]}];
+var S2=[
+ {d:"Segunda",it:[["powerClean","Power Clean (encontrar 1RM)",["carga"],"Rest 8' a 10'"],["pcAmrap","Amrap 8' · Power Clean 90%",["reps"],"Rest 8' a 10'"],["deadlift","Deadlift (encontrar 1RM)",["carga"],"Rest 4 a 6 horas · outra sessão"],["mile","Run 1 Mile (1600 m)",["tempo"],"",1]]},
+ {d:"Terça",it:[["squatSnatch","Squat Snatch (encontrar 1RM)",["carga"],"Rest 8' a 10'"],["pushJerk","Push Jerk (encontrar 1RM)",["carga"],"Rest 8' a 10'"],["pistolAmrap","Amrap 1' · máx. Pistol",["reps"],"Rest 8' a 10'"],["rmuAmrap","Amrap 1' · Ring Muscle Up unbroken",["reps"],"Rest 4 a 6 horas · outra sessão"],["bike10s","3 sets de 10\" máx. Air Bike · rest 3' entre os sets (marcar o maior watts dos 3)",["watts"],"",1]]},
+ {d:"Quarta",it:[["row60","Row 60'",["dist","watts","cal"],""]]},
+ {d:"Quinta",rest:1,it:[]},
+ {d:"Sexta",it:[["frontSquat","Front Squat (encontrar 1RM)",["carga"],"Rest 8' a 10'"],["fsAmrap","Amrap 1' · Front Squat 85%",["reps"],"Rest 8' a 10'"],["thruster","Thruster (encontrar 1RM) · saia do rack",["carga"],"Rest 8' a 10'"],["strictPUAmrap","Amrap 1' · máx. Strict Pull Ups unbroken",["reps"],"Rest 4 a 6 horas · outra sessão"]]}];
+var CAMPO={carga:["Carga (kg)","decimal"],reps:["Reps","numeric"],tempo:["Tempo (h:mm:ss)","text"],watts:["Média watts","decimal"],cal:["Cal","numeric"],dist:["Distância (m)","numeric"],rpm:["RPM médio","numeric"]};
+var BW=function(m){return {bw:m}};
+/* [nome, fonte, unidade, faixas (Básico, Avançado, Expert, Elite), menor é melhor] — faixas com {bw:x} = x × peso corporal */
+var RES=[
+ ["Competidor Strength (1RM)",[["Back Squat","s1.backSquat.carga","kg",[BW(1.5),BW(1.75),BW(2),BW(2.5)]],["Front Squat","s2.frontSquat.carga","kg",[BW(1.25),BW(1.5),BW(1.75),BW(2)]],["Deadlift","s2.deadlift.carga","kg",[BW(1.75),BW(2),BW(2.5),BW(3)]],["Shoulder Press","s1.strictPress.carga","kg",[BW(.75),BW(.85),BW(1),BW(1.25)]],["Bench Press","s1.bench.carga","kg",[BW(1),BW(1.25),BW(1.5),BW(1.75)]],["Overhead Squat","man.ohs","kg",[BW(1),BW(1.25),BW(1.5),BW(1.75)]],["Push Press","s1.pushPress.carga","kg",[BW(1),BW(1.15),BW(1.25),BW(1.5)]]]],
+ ["Amrap 1' 85%",[["Back Squat","s1.bsAmrap.reps","reps"],["Front Squat","s2.fsAmrap.reps","reps"],["Shoulder Press","s1.spAmrap.reps","reps"],["Bench Press","s1.benchAmrap.reps","reps"]]],
+ ["Competidor Power (1RM)",[["Squat Snatch","s2.squatSnatch.carga","kg",[BW(.75),BW(1),BW(1.25),BW(1.5)]],["Power Snatch","s1.powerSnatch.carga","kg",[BW(.6),BW(.8),BW(1),BW(1.2)]],["Squat Clean","s1.squatClean.carga","kg"],["Power Clean","s2.powerClean.carga","kg"],["Clean & Jerk","s1.cj.carga","kg",[BW(1),BW(1.25),BW(1.5),BW(1.75)]],["Push Jerk","s2.pushJerk.carga","kg"],["Thruster","s2.thruster.carga","kg"],["Amrap 8' Power Clean 90%","s2.pcAmrap.reps","reps"]]],
+ ["Gymnastic (1RM)",[["Weighted Pull Up (peso corporal + carga)","wpu","kg",[BW(1.25),BW(1.5),BW(1.75),BW(2)]],["Weighted Ring Dips","s1.wRingDip.carga","kg"]]],
+ ["Strength Endurance",[["Pull Ups 85%","s1.puAmrap.reps","reps"],["Strict Pull Ups unbroken","s2.strictPUAmrap.reps","reps",[10,15,20,25]],["Strict Ring Dip","man.srd","reps",[10,15,20,25]],["Strict HSPU","s1.strictHSPU.reps","reps",[15,25,35,45]],["Push Up","man.pushup","reps",[25,35,45,60]],["Strict Toes to Bar","man.t2b","reps",[10,15,20,25]],["Strict Ring MU","s1.strictRMU.reps","reps",[0,2,4,6]]]],
+ ["Power Endurance · Speed Strength (unbroken)",[["Kipping Pull Ups","s1.kipPU.reps","reps",[20,30,45,60]],["Air Squat 2 min","man.air","reps",[100,110,120,130]],["Kipping HSPU","s1.kipHSPU.reps","reps",[15,25,35,45]],["Kipping Ring Dips","s1.kipRingDip.reps","reps",[15,25,35,45]]]],
+ ["Endurance · Potência aeróbia",[["2k Remo","s1.row2k.tempo","tempo",[470,450,430,430],1],["2k Remo (watts)","s1.row2k.watts","W"],["2k Remo (calorias)","s1.row2k.cal","cal"],["400 m Corrida","man.r400","tempo",[90,80,65,60],1],["500 m Remo","man.row500","tempo",[100,95,90,85],1],["1 min Bike (calorias)","man.bike1","cal",[30,35,BW(.5),BW(.75)]],["800 m Corrida","man.r800","tempo",[200,180,165,150],1],["1k Remo","man.row1k","tempo",[225,215,200,180],1],["2400 m Corrida (1,5 mi)","man.r2400","tempo",[720,600,540,540],1],["Amrap 10' Air Bike (cal)","s1.bike10.cal","cal",[125,150,175,175]]]],
+ ["Endurance · Capacidade aeróbia",[["5k Corrida","man.r5k","tempo",[1500,1350,1200,1200],1],["5k Remo","man.row5k","tempo",[1320,1200,1140,1080],1],["12 min Corrida","man.r12","m",[2400,2800,3000,3200]],["10k Corrida","man.r10k","tempo",[3300,3000,2700,2400],1],["10k Remo","man.row10k","tempo",[2700,2400,2280,2160],1]]],
+ ["Outros testes das semanas (sem faixa de nível)",[["Row 6k","s1.row6k.tempo","tempo"],["Amrap 3' Air Bike (distância)","s1.bike3.dist","m"],["Run 1 Mile","s2.mile.tempo","tempo"],["Air Bike 10\" (maior watts)","s2.bike10s.watts","W"],["Amrap 1' Pistol","s2.pistolAmrap.reps","reps"],["Amrap 1' Ring Muscle Up","s2.rmuAmrap.reps","reps"],["Row 60' (distância)","s2.row60.dist","m"]]]];
+var NIV=["Básico","Avançado","Expert","Elite"], NIVC=["b","a","e","el"];
+function getP(o,p){ return p.split(".").reduce(function(a,k){return a==null?null:a[k]},o); }
+function labVal(a,src,un){ var peso=num(a.cad.peso);
+  if(src==="wpu"){ var c=num(getP(a,"s1.wPullUp.carga")); return c==null||peso==null?null:peso+c; }
+  var raw=getP(a,src); if(raw==null||raw==="") return null; return un==="tempo"?parseT(raw):num(raw); }
+function nivel(v,thr,menor,peso){ if(v==null||!thr) return -1; var t=thr.map(function(x){return typeof x==="object"?(peso==null?null:x.bw*peso):x}); if(t.some(function(x){return x==null})) return -2;
+  if(menor){ return v<t[3]?3:v<t[2]?2:v<t[1]?1:0; } return v<t[1]?0:v<t[2]?1:v<t[3]?2:3; }
+function idade(n){ if(!n) return ""; var d=new Date(n+"T12:00:00"); if(isNaN(d)) return ""; var h=new Date(), a=h.getFullYear()-d.getFullYear(); if(h.getMonth()<d.getMonth()||(h.getMonth()===d.getMonth()&&h.getDate()<d.getDate())) a--; return a; }
+var labSub="cad";
+function drawLab(){ var B=S.lab, M=$("#main"); var sel=seletor(B,B.lista,"sel","aluno",labVazio,drawLab), a=sel.cur;
+  var h='<div class="card"><h2>Testes The Lab Performance</h2><p class="d">Cadastre o aluno, lance os testes nas semanas e veja os resultados.</p>'+sel.html+'</div>';
+  if(!a){ M.innerHTML=h+'<div class="note">Toque em "+ Novo aluno" para começar.</div>'; return; }
+  h+='<div class="chips" style="margin:0 0 12px">'+[["cad","Cadastro"],["s1","Semana 1"],["s2","Semana 2"],["res","Resultados"]].map(function(x){return '<button class="chip" type="button" data-sub="'+x[0]+'" aria-pressed="'+(labSub===x[0])+'">'+x[1]+'</button>'}).join("")+'</div>';
+  if(labSub==="cad"){ var c=a.cad;
+    h+='<div class="card"><h2>Dados cadastrais</h2>'+fld("cad.inicio","Data de início",c.inicio,"date")+fld("cad.nome","Nome completo",c.nome||a.nome,"text")+fld("cad.nasc","Data de nascimento",c.nasc,"date")+
+      '<div class="f"><label>Idade</label><div class="out" id="labIdade" style="padding:6px 2px">'+(idade(c.nasc)!==""?idade(c.nasc)+" anos":"—")+'</div></div><div class="grid2">'+fld("cad.peso","Peso corporal (kg)",c.peso,"decimal")+fld("cad.altura","Altura (m)",c.altura,"decimal")+'</div>'+fld("cad.gord","% de gordura",c.gord,"decimal")+
+      '<p class="sub center">O peso corporal é a base das faixas de nível nos Resultados.</p></div>'; }
+  else if(labSub==="s1"||labSub==="s2"){ var W=labSub==="s1"?S1:S2;
+    h+='<div class="card"><h2>'+(labSub==="s1"?"Semana 1":"Semana 2")+'</h2>'+W.map(function(dia){ if(dia.rest) return '<details class="day"><summary>'+dia.d+' · REST</summary></details>';
+      var x='<details class="day" open><summary>'+dia.d+'</summary><div class="in">'; var s2done=false;
+      dia.it.forEach(function(it){ if(it[4]&&!s2done){ x+='<div class="sess">Outra sessão (4 a 6 horas depois)</div>'; s2done=true; }
+        var o=(a[labSub]||{})[it[0]]||{}; x+='<div class="it"><b>'+esc(it[1])+'</b><div class="grid2">'+it[2].map(function(k){return fld(labSub+"."+it[0]+"."+k,CAMPO[k][0],o[k],CAMPO[k][1])}).join("")+fld(labSub+"."+it[0]+".obs","Obs.",o.obs,"text")+'</div>'+(it[3]?'<span class="rest">'+esc(it[3])+'</span>':'')+'</div>';
+        if(it[0]==="bike10") x+='<div class="note">Tente manter durante todo o teste da bike: homens 65 RPM · mulheres 60 a 65 RPM. Se começar muito forte e cair 5% dos RPMs dos primeiros minutos, pare o teste e repita conforme a recomendação do treinador.</div>'; });
+      return x+'</div></details>'; }).join("")+'</div>'; }
+  else { var peso=num(a.cad.peso);
+    h+='<div class="card"><h2>Resultados</h2><p class="d">'+(peso==null?'<span class="badt">Coloque o peso corporal no Cadastro para ver as faixas que dependem dele.</span>':'Peso corporal: <b>'+f2(peso,1)+' kg</b>')+'</p>'+
+      '<p class="sub center">Os resultados vêm das Semanas 1 e 2. Os campos "manual" são testes que não estão nas semanas: digite aqui.</p></div>';
+    RES.forEach(function(g){ h+='<div class="card"><h3 style="margin-top:0">'+esc(g[0])+'</h3><div class="scroll"><table><thead><tr><th class="n">Teste</th><th>Resultado</th><th>Nível</th><th>Básico</th><th>Avançado</th><th>Expert</th><th>Elite</th></tr></thead><tbody>'+
+      g[1].map(function(r){ var man=r[1].indexOf("man.")===0, v=labVal(a,r[1],r[2]), un=r[2], thr=r[3], fmt=function(x){ return x==null?"":un==="tempo"?fmtT(x):f2(x,un==="kg"?1:0)+(un==="kg"?" kg":un==="m"?" m":un==="W"?" W":""); };
+        var th=thr?thr.map(function(x){ var y=typeof x==="object"?(peso==null?null:x.bw*peso):x; return '<td>'+(y==null?"—":fmt(y))+'</td>'; }).join(""):'<td colspan="4" class="sub">sem faixa</td>';
+        var n=nivel(v,thr,r[4],peso), lv=n>=0?'<span class="lv '+NIVC[n]+'">'+NIV[n]+'</span>':n===-2?'<span class="sub">falta peso</span>':'';
+        var cell=man?'<input data-p="'+r[1]+'" value="'+esc(getP(a,r[1])||"")+'" placeholder="manual" inputmode="'+(un==="tempo"?"text":"decimal")+'">':'<span class="out">'+(v==null?'<span class="sub">—</span>':fmt(v))+'</span>';
+        return '<tr><td class="n">'+esc(r[0])+'</td><td>'+cell+'</td><td data-lv="'+r[1]+'">'+lv+'</td>'+th+'</tr>'; }).join("")+'</tbody></table></div></div>'; });
+    h+='<div class="note">Squat Clean, Power Clean, Push Jerk e Thruster ficam sem faixa: na planilha original as faixas do Squat Clean estavam vazias, e as do Power Clean (80% do Squat Clean) davam zero.</div>'; }
+  M.innerHTML=h;
+  M.onclick=function(e){ var c=e.target.closest("[data-sub]"); if(c){ labSub=c.dataset.sub; drawLab(); window.scrollTo(0,0); } };
+  M.oninput=function(e){ var p=e.target.dataset.p; if(!p) return; var o=a, ks=p.split("."); for(var i=0;i<ks.length-1;i++){ o[ks[i]]=o[ks[i]]||{}; o=o[ks[i]]; } o[ks[ks.length-1]]=e.target.value;
+    if(p==="cad.nome"&&e.target.value.trim()){ a.nome=e.target.value.trim(); var op=$("#selR option:checked"); if(op) op.textContent=a.nome; }
+    if(p==="cad.nasc"){ var id=idade(e.target.value); $("#labIdade").textContent=id!==""?id+" anos":"—"; }
+    salvar(); if(labSub==="res"&&p.indexOf("man.")===0){ RES.forEach(function(g){ g[1].forEach(function(r){ if(r[1]===p){ var td=M.querySelector('[data-lv="'+p+'"]'), n=nivel(labVal(a,r[1],r[2]),r[3],r[4],num(a.cad.peso)); td.innerHTML=n>=0?'<span class="lv '+NIVC[n]+'">'+NIV[n]+'</span>':''; } }); }); } }; }
+function fld(p,lab,val,tipo){ var t=tipo==="date"?'type="date"':tipo==="decimal"?'inputmode="decimal"':tipo==="numeric"?'inputmode="numeric"':'type="text"';
+  return '<div class="f"><label>'+esc(lab)+'</label><input '+t+' data-p="'+p+'" value="'+esc(val==null?"":val)+'"></div>'; }
+
+/* ===================== 3. FORÇA E POTÊNCIA ===================== */
+var RMS=[["Weightlifting (base: Back Squat)","bs",[["bs","Back Squat (base)",1],["fs","Front Squat",.85,"FS/BS"],["dl","Deadlift",1.25,"DL/BS"],["pc","Power Clean",.7,"PC/BS"],["ps","Power Snatch",.55,"PS/BS"]]],
+ ["Base: Front Squat","fs",[["fs","Front Squat (base)",1],["thr","Thruster",.76,"Thr/FS"],["scj","Squat Clean and Jerk",.9,"SCJ/FS"],["ss","Squat Snatch",.72,"SS/FS"],["sc","Squat Clean",null]]],
+ ["Base: Squat Clean and Jerk","scj",[["scj","Squat Clean and Jerk (base)",1],["ss","Squat Snatch",.8,"SS/CNJ"]]],
+ ["Base: Close Grip Bench Press","cgbp",[["cgbp","Close Grip Bench Press (base)",1],["pc","Power Clean",1,"PC/CGBP"],["sdb","Seated DB × 6",.29,"Seated DB/CGBP"]]],
+ ["Base: Weighted Pull Up (peso corporal + carga)","wpu",[["wpu","Weighted Pull Up (carga)",1],["cgbp","Close Grip Bench Press",.925,"CGBP/Wtd PU"],["sp","Strict Press",.65,"Press/Wtd PU"]]]];
+var RM_N={bs:"Back Squat",fs:"Front Squat",dl:"Deadlift",pc:"Power Clean",ps:"Power Snatch",thr:"Thruster",scj:"Squat Clean and Jerk",ss:"Squat Snatch",sc:"Squat Clean",cgbp:"Close Grip Bench Press",sdb:"Seated DB × 6",wpu:"Weighted Pull Up (carga)",sp:"Strict Press"};
+var FIB=[["A",[.845,.89,.87,.94]],["B",[.865,.92,.9,.955]],["C",[.88,.935,.918,.96]],["D",[.9,.938,.93,.965]],["E",[.915,.942,.948,.97]],["F",[.925,.948,.958,.975]],["G",[.935,.958,.963,.978]]];
+function forcaVazio(n){ return {id:uid(),nome:n,peso:"",sexo:"",idade:"",rm:{},sp:{}}; }
+function drawForca(){ var B=S.forca, M=$("#main"); var sel=seletor(B,B.lista,"sel","atleta",forcaVazio,drawForca), a=sel.cur;
+  var h='<div class="card"><h2>Força e Potência</h2><p class="d">Lance os RMs uma vez: as proporções, a preservação de velocidade e a relação força × velocidade usam os mesmos números.</p>'+sel.html+'</div>';
+  if(!a){ M.innerHTML=h; return; }
+  h+='<div class="card"><h2>Atleta</h2><div class="grid2">'+fld("peso","Peso corporal (kg)",a.peso,"decimal")+fld("idade","Idade",a.idade,"numeric")+'</div><div class="f"><label>Sexo</label><select data-p="sexo"><option value=""></option>'+["Masculino","Feminino"].map(function(s){return '<option'+(a.sexo===s?" selected":"")+'>'+s+'</option>'}).join("")+'</select></div></div>';
+  h+='<div class="card"><h2>RMs (kg)</h2><div class="grid2">'+Object.keys(RM_N).map(function(k){return fld("rm."+k,RM_N[k],a.rm[k],"decimal")}).join("")+'</div></div>';
+  h+='<div class="card"><h2>Proporções</h2><p class="d">Atual = RM ÷ base. Diferença = atual − alvo.</p>'+RMS.map(function(g){ return '<h3>'+esc(g[0])+'</h3><div class="scroll"><table><thead><tr><th class="n">Movimento</th><th>RM</th><th>Relação</th><th>Atual</th><th>Alvo</th><th>Diferença</th></tr></thead><tbody>'+
+     g[2].map(function(r){return '<tr><td class="n">'+esc(r[1])+'</td><td class="out" data-f="rm:'+r[0]+'"></td><td>'+(r[3]||"")+'</td><td class="out" data-f="at:'+g[1]+':'+r[0]+'"></td><td>'+(r[2]==null?"":pct(r[2]))+'</td><td class="out" data-f="df:'+g[1]+':'+r[0]+':'+(r[2]==null?"":r[2])+'"></td></tr>'}).join("")+'</tbody></table></div>'; }).join("")+'</div>';
+  h+='<div class="card"><h2>Speed Preservation · Remo</h2><div class="grid2">'+[["r1000","1000 m"],["r2000","2000 m"],["r3000","3000 m"],["r5000","5000 m"]].map(function(x){return fld("sp."+x[0],"Tempo "+x[1]+" (mm:ss)",a.sp[x[0]],"text")}).join("")+'</div>'+
+     '<div class="scroll"><table><thead><tr><th class="n">Teste</th><th>Tempo total</th><th>Split /500 m</th><th>Split (s)</th></tr></thead><tbody>'+[["r1000",1000],["r2000",2000],["r3000",3000],["r5000",5000]].map(function(x){return '<tr><td class="n">'+x[1]+' m</td><td class="out" data-f="tt:'+x[0]+'"></td><td class="out" data-f="sp:'+x[0]+':'+x[1]+'"></td><td class="out" data-f="ss:'+x[0]+':'+x[1]+'"></td></tr>'}).join("")+'</tbody></table></div>'+
+     '<h3>Relações e tipo de fibra</h3><div class="scroll"><table><thead><tr><th class="n">Relação</th><th>Resultado</th><th>Tipo mais próximo</th></tr></thead><tbody>'+[["2000 : 5000","r2000:2000","r5000:5000",0],["1000 : 2000","r1000:1000","r2000:2000",1],["2000 : 3000","r2000:2000","r3000:3000",2],["3000 : 5000","r3000:3000","r5000:5000",3]].map(function(x){return '<tr><td class="n">'+x[0]+'</td><td class="out" data-f="rel:'+x[1]+':'+x[2]+'"></td><td class="out" data-f="fib:'+x[1]+':'+x[2]+':'+x[3]+'"></td></tr>'}).join("")+'</tbody></table></div>'+
+     '<details class="ph" style="margin-top:10px"><summary>Tabela de tipos de fibra</summary><div class="in"><div class="scroll"><table><thead><tr><th class="n">Tipo</th><th>Teste 1 (2000:5000)</th><th>Teste 2 (1000:2000)</th><th>Teste 3 (2000:3000)</th><th>Teste 4 (3000:5000)</th></tr></thead><tbody>'+FIB.map(function(t){return '<tr><td class="n">Tipo '+t[0]+'</td>'+t[1].map(function(v){return '<td>'+f2(v*100,1)+'%</td>'}).join("")+'</tr>'}).join("")+'</tbody></table></div>'+
+     '<h3>Especialidade por tipo</h3><dl class="ref"><dt>A/B · 2 a 4 min</dt><dd>Lactic Endurance</dd><dt>C/D · 6 a 8 min</dt><dd>Aerobic Threshold / Power</dd><dt>E/F · 10 a 20 min</dt><dd>Aerobic Power / Endurance</dd><dt>D · 20+ min</dt><dd>Aerobic Endurance</dd></dl><p class="sub">"Tipo mais próximo" é o tipo cujo valor da tabela fica mais perto do seu resultado em cada teste. Na planilha original essa comparação era feita à mão.</p></div></details></div>';
+  h+='<div class="card"><h2>Speed Preservation · Air Bike</h2><div class="grid2">'+fld("sp.b30","30 s máx. (cal)",a.sp.b30,"numeric")+fld("sp.b10","10 min máx. (cal)",a.sp.b10,"numeric")+'</div>'+fld("sp.b30m","30 min máx. (cal)",a.sp.b30m,"numeric")+
+     '<div class="scroll"><table><thead><tr><th class="n">Relação</th><th>% S.P.</th></tr></thead><tbody><tr><td class="n">30 s : 10 min</td><td class="out" data-f="bk1"></td></tr><tr><td class="n">10 min : 30 min</td><td class="out" data-f="bk2"></td></tr></tbody></table></div>'+
+     '<dl class="ref"><dt>Baixa preservação de velocidade</dt><dd>Preservação de velocidade em esforços de VO2: desenvolver endurance básica.</dd><dt>Moderada preservação de velocidade</dt><dd>VO2 / endurance básica.</dd><dt>Alta preservação de velocidade</dt><dd>Manter a preservação da velocidade máxima.</dd><dt>Baixa potência absoluta</dt><dd>Desenvolver velocidade máxima de sprint: potência anaeróbia.</dd><dt>Alta preservação do pace de VO2</dt><dd>VO2 / endurance básica (suporte).</dd><dt>Baixa preservação do pace de VO2</dt><dd>Desenvolver o limiar anaeróbio.</dd></dl></div>';
+  h+='<div class="card"><h2>Relação força × velocidade</h2><div class="scroll"><table><thead><tr><th class="n">Relação</th><th>Faixa</th><th>Resultado</th><th>Leitura</th></tr></thead><tbody>'+
+     [["Clean : Back Squat","75-77%","fv:sc:bs:.75:.77:Clean:BS"],["Snatch : Back Squat","65-67%","fv:ss:bs:.65:.67:Snatch:BS"],["Clean : Deadlift","60%","fv:sc:dl:.6:.6:Clean:Deadlift"],["Power Snatch : Full Snatch","87-89%","fv:ps:ss:.87:.89:Power Snatch:Squat Snatch"],["Power Clean : Full Clean","87-89%","fv:pc:sc:.87:.89:Power Clean:Squat Clean"]].map(function(x){return '<tr><td class="n">'+x[0]+'</td><td>'+x[1]+'</td><td class="out" data-f="'+x[2]+'"></td><td class="out" data-f="fl:'+x[2].slice(3)+'" style="white-space:normal;min-width:190px"></td></tr>'}).join("")+
+     '</tbody></table></div><p class="sub center">Número acima da faixa: mais rápido do que forte. Número abaixo da faixa: mais forte do que rápido.</p></div>';
+  M.innerHTML=h;
+  M.oninput=M.onchange=function(e){ var p=e.target.dataset.p; if(!p) return; var ks=p.split("."); if(ks.length===2){ a[ks[0]]=a[ks[0]]||{}; a[ks[0]][ks[1]]=e.target.value; } else a[p]=e.target.value; salvar(); calcForca(a); };
+  calcForca(a); }
+function calcForca(a){ var M=$("#main"), rm=function(k){return num(a.rm[k])}, peso=num(a.peso);
+  var base=function(g){ return g==="wpu"?(rm("wpu")==null||peso==null?null:peso+rm("wpu")):rm(g); };
+  var split=function(k,d){ var t=parseT(a.sp[k]); return t?500*t/d:null; };
+  M.querySelectorAll("[data-f]").forEach(function(td){ var p=td.dataset.f.split(":"), v="";
+    if(p[0]==="rm"){ v=rm(p[1])==null?"":f2(rm(p[1]),1); }
+    else if(p[0]==="at"||p[0]==="df"){ var b=base(p[1]), x=p[2]===p[1]?(p[1]==="wpu"?rm("wpu"):rm(p[2])):rm(p[2]); var r=(p[2]===p[1])?(x==null?null:1):(b&&x!=null?x/b:null);
+      if(p[0]==="at") v=pct(r); else if(r!=null&&p[3]!==""){ var d=r-(+p[3]); v='<span class="'+(d>=0?"okt":"badt")+'">'+(d>=0?"+":"")+f2(d*100,1)+'%</span>'; } }
+    else if(p[0]==="tt"){ var t=parseT(a.sp[p[1]]); v=t?fmtT(t):""; }
+    else if(p[0]==="sp"){ var s=split(p[1],+p[2]); v=s?fmtT(s,1):""; }
+    else if(p[0]==="ss"){ var s2=split(p[1],+p[2]); v=s2?f2(s2,1):""; }
+    else if(p[0]==="rel"||p[0]==="fib"){ var A=split(p[1],+p[2]), Bv=split(p[3],+p[4]); var rr=A&&Bv?A/Bv:null;
+      if(p[0]==="rel") v=rr==null?"":f2(rr*100,1)+"%"; else if(rr!=null){ var col=+p[5], best=null; FIB.forEach(function(t){ var dd=Math.abs(t[1][col]-rr); if(!best||dd<best[1]) best=[t[0],dd]; }); v="Tipo "+best[0]+(rr<FIB[0][1][col]-.02||rr>FIB[6][1][col]+.02?' <span class="sub">(fora da tabela)</span>':''); } }
+    else if(p[0]==="bk1"){ var c30=num(a.sp.b30), c10=num(a.sp.b10); v=c30&&c10!=null?f2((c10/10)/(c30*2)*100,1)+"%":""; }
+    else if(p[0]==="bk2"){ var d10=num(a.sp.b10), d30=num(a.sp.b30m); v=d10&&d30!=null?f2((d30/3)/d10*100,1)+"%":""; }
+    else if(p[0]==="fv"||p[0]==="fl"){ var n1=rm(p[1]), n2=rm(p[2]); var q=n1!=null&&n2?Math.round(n1/n2*100)/100:null;
+      if(p[0]==="fv") v=q==null?"":f2(q*100,0)+"%"; else if(q!=null){ var lo=+p[3], hi=+p[4]; v=q<lo?'<span class="badt">Mais forte:</span> aumentar a velocidade do '+p[5]:q>hi?'<span class="badt">Mais rápido:</span> aumentar a força do '+p[6]:'<span class="okt">OK</span>'; } }
+    td.innerHTML=v; }); }
+
+/* ===================== 4. CONTROLE SEMANAL ===================== */
+function pseMid(s){ var m=String(s||"").match(/^(\d+)\s*-\s*(\d+)/); return m?(+m[1]+ +m[2])/2:null; }
+function drawCtrl(){ var B=S.ctrl, M=$("#main"); var sel=seletor(B,B.lista,"sel","controle de semana",semanaVazia,drawCtrl), w=sel.cur;
+  var h='<div class="card"><h2>Controle de Treino Semanal</h2><p class="d">UA do dia = PSE média da faixa × duração do metcon (min).</p>'+sel.html+'</div>';
+  if(!w){ M.innerHTML=h; return; }
+  h+='<div class="card"><h2>Carga da semana</h2><div class="tot" id="ctTot"></div><p class="sub center">Total de UA na semana</p><div class="bars" id="ctBars"></div></div>';
+  h+=w.dias.map(function(d,i){ var opt=function(L,v){ return '<option value=""></option>'+L.map(function(o){return '<option'+(o===v?" selected":"")+'>'+esc(o)+'</option>'}).join(""); };
+    var chips=function(k,L){ return '<div class="chips">'+L.map(function(o){return '<button class="chip" type="button" data-ch="'+i+':'+k+'" data-v="'+esc(o)+'" aria-pressed="'+(d[k].indexOf(o)>=0)+'">'+esc(o)+'</button>'}).join("")+'</div>'; };
+    return '<details class="day"'+(i===0?" open":"")+'><summary>'+DIAS[i]+' · <span data-ua="'+i+'"></span></summary><div class="in">'+
+      '<div class="f"><label>PSE</label><select data-d="'+i+':pse">'+opt(PSE_OP,d.pse)+'</select></div>'+
+      '<div class="f"><label>Sistema energético</label>'+chips("sist",SIST_OP)+'</div><div class="f"><label>Elementos</label>'+chips("elem",ELEM_OP)+'</div><div class="f"><label>Padrões de funções</label>'+chips("padr",PADR_OP)+'</div>'+
+      '<div class="grid2"><div class="f"><label>Qtd. exercícios</label><select data-d="'+i+':qtd">'+opt(QTD_OP,d.qtd)+'</select></div><div class="f"><label>Metcon: prioridade</label><select data-d="'+i+':met">'+opt(MET_OP,d.met)+'</select></div></div>'+
+      '<div class="f"><label>Metcon: duração (min)</label><input inputmode="numeric" data-d="'+i+':dur" value="'+esc(d.dur)+'"></div></div></details>'; }).join("");
+  M.innerHTML=h;
+  M.oninput=M.onchange=function(e){ var k=e.target.dataset.d; if(!k) return; var p=k.split(":"); w.dias[+p[0]][p[1]]=e.target.value; salvar(); calcCtrl(w); };
+  M.onclick=function(e){ var c=e.target.closest("[data-ch]"); if(!c) return; var p=c.dataset.ch.split(":"), L=w.dias[+p[0]][p[1]], v=c.dataset.v, ix=L.indexOf(v); if(ix>=0) L.splice(ix,1); else L.push(v); c.setAttribute("aria-pressed",ix<0); salvar(); };
+  calcCtrl(w); }
+function calcCtrl(w){ var ua=w.dias.map(function(d){ var m=pseMid(d.pse), du=num(d.dur); return m!=null&&du!=null?m*du:null; }), tot=ua.reduce(function(s,x){return s+(x||0)},0), mx=Math.max.apply(null,ua.map(function(x){return x||0}).concat([1]));
+  $("#ctTot").textContent=f2(tot,0)+" UA";
+  $("#ctBars").innerHTML=ua.map(function(x,i){ return '<div class="bar"><em>'+(x==null?"":f2(x,0))+'</em><i style="height:'+((x||0)/mx*100)+'%"></i><span>'+DIAS[i].slice(0,3)+'</span></div>'; }).join("");
+  document.querySelectorAll("[data-ua]").forEach(function(s){ var x=ua[+s.dataset.ua]; s.textContent=x==null?"sem UA":f2(x,0)+" UA"; }); }
+
+/* ===================== 5. PROGRAMAÇÃO SEMANAL ===================== */
+function drawProg(){ var P=S.prog, M=$("#main");
+  var h='<div class="card"><h2>Programação Semanal · Objetivo por Fases</h2><p class="d">Toque em qualquer campo para editar. Salva sozinho.</p></div>'+P.map(function(b,bi){ return '<div class="card"><h3 style="margin-top:0">'+esc(b.t)+'</h3><div class="scroll"><table><thead><tr>'+PROG_DIAS.map(function(d){return '<th>'+d+'</th>'}).join("")+'</tr></thead><tbody>'+
+    b.l.map(function(row,ri){ return '<tr>'+PROG_DIAS.map(function(_,ci){ return '<td><input data-g="'+bi+':'+ri+':'+ci+'" value="'+esc(row[ci]||"")+'" style="min-width:120px"></td>'; }).join("")+'</tr>'; }).join("")+'</tbody></table></div></div>'; }).join("")+
+    '<div class="btns"><button class="btn" type="button" id="pgReset">Voltar ao original da planilha</button></div>';
+  M.innerHTML=h;
+  M.oninput=function(e){ var g=e.target.dataset.g; if(!g) return; var p=g.split(":").map(Number); P[p[0]].l[p[1]][p[2]]=e.target.value; salvar(); };
+  M.onclick=function(e){ if(e.target.id==="pgReset") ask("Confirma voltar a programação para o original da planilha? O que você mudou aqui será perdido.").then(function(ok){ if(!ok) return; S.prog=progPadrao(); salvar(); drawProg(); }); }; }
+
+/* ===================== 6. ESTRUTURA DE TREINOS ===================== */
+var EST_H=["Explicação científica","Objetivo principal","Tipo de hipertrofia","Tipo de resistência","Via energética","Tipo de fibra-alvo","Semanas por nível","Protocolos / técnicas","Séries por sessão","Repetições por sessão","Séries por semana","Repetições por semana","Descanso","% de 1RM","Frequência do cardio na semana","Cardio recomendado","Objetivo do cardio","Tempo de cardio (mesma sessão)","Duração por sessão"];
+var EST=[
+ ["(1) Base / Resistência muscular localizada",["Ativa unidades motoras menores, com predominância de fibras oxidativas tipo I; melhora a resistência à fadiga, a vascularização e a função mitocondrial; evita lesões nas próximas fases, com cargas maiores.","Preparação articular, adaptação metabólica e resistência","Nenhuma: foco em adaptação neural e vascular","Resistência aeróbia","Aeróbia (oxidativa)","Tipo I (lenta)","Iniciantes: 4 a 6\nIntermediários: 4\nAvançados: 3 a 4","Iniciante: sem técnicas avançadas, ou cadência 2-1-2 (excêntrica controlada)\nIntermediário: cluster sets (3 pausas de 10 s por série); cadência 3-1-2 (ênfase excêntrica)\nAvançado: drop-set parcial (1 redução de 20% da carga); 4-1-1 (excêntrica prolongada)","3 a 4","15 a 20","12 a 15","180 a 250","30\" a 60\"","50 a 60%","2 a 3x","LISS (Low Intensity Steady State): caminhada, bike, escada, tudo leve","Aumenta a base aeróbia; melhora a recuperação entre séries e treinos","Iniciantes: 15' a 20'\nIntermediários: 20' a 25'\nAvançados: 25' a 30' (ou LISS + 1 HIIT curto)","50' a 60'"]],
+ ["(2) Hipertrofia clássica",["Estímulo ideal para a síntese proteica muscular, com sobrecarga progressiva. Aumenta o glicogênio, o fluido intracelular e o tamanho da fibra.","Ganho de massa muscular (hipertrofia sarcoplasmática)","Sarcoplasmática","Resistência anaeróbia","Glicolítica anaeróbia","Tipo IIa (rápida)","Iniciantes: 6 a 8\nIntermediários: 6\nAvançados: 4 a 6","Iniciante: pirâmide crescente (12-10-8 reps); falha concêntrica apenas na última série\nIntermediário: drop-set completo (2 reduções de carga); rest-pause (3 pausas de 15 s)\nAvançado: myo-reps (5 clusters de 3 a 5 reps); cadência 1-0-X (explosiva, com falha excêntrica)","4 a 5","8 a 12","14 a 20","112 a 180","60\" a 90\"","65 a 75%","2 a 3x","HIIT leve ou subida","Mantém o gasto calórico sem prejudicar o anabolismo","Iniciantes: 15' a 20' (HIIT curto ou LISS)\nIntermediários: 20' a 25' (20' HIIT curto ou 25' LISS)\nAvançados: 25' HIIT ou 30' LISS","60' a 70'"]],
+ ["(3) Hipertrofia tensional (tensão máxima)",["Gera maior tensão mecânica, estimula a hipertrofia miofibrilar, aumenta o recrutamento motor e a resistência neural ao esforço.","Densidade muscular e força neuromuscular","Miofibrilar","Potência alática / lática","ATP-CP + glicolítica","Tipo IIb/x (rápida explosiva), ativadas com esforço acima de 85% ou sprints","Iniciantes: 4\nIntermediários: 4 a 5\nAvançados: 3 a 4","Iniciante: pirâmide truncada (8-6-4 reps); pausa de 2 a 3 min\nIntermediário: cluster pesado (5 × 3 reps com 20 s de pausa); sobrecarga excêntrica (120% de 1RM)\nAvançado: escalonamento neural (wave loads); iso-holds (3 s no ponto de alongamento)","5 a 6","4 a 8","10 a 14","60 a 120","90\" a 150\"","80 a 90%","2x","HIIT + sprint curto (intensidade moderada, de preferência em dias diferentes)","Melhora a eficiência glicolítica sem interferir na força","Iniciantes: 15' de HIIT ou sprints curtos\nIntermediários: 15' a 20' (HIIT ou sprints)\nAvançados: 20' a 25' (HIIT + 1 sprint semanal)","60' a 75'"]],
+ ["(4) Definição / Metabólica",["Aumenta o gasto calórico com menos descanso e uso de circuitos; mantém a massa magra com resistência moderada; estimula os sistemas anaeróbio lático e aeróbio ao mesmo tempo.","Alta queima calórica e preservação da massa magra","Mista","Potência lática","Glicolítica + aeróbia","Tipo IIa + I (mista)","Iniciantes: 4 a 5\nIntermediários: 4\nAvançados: 3 a 4","Iniciante: super-sets antagonistas; cadência 1-1-1 (alta densidade)\nIntermediário: drop-set metabólico (3 reduções); EMOM (10 reps a cada minuto)\nAvançado: restrição de fluxo sanguíneo + HIIT; complex sets (4 exercícios sem pausa)","3 a 5","12 a 20","12 a 16","180 a 250","15\" a 45\"","60 a 70%","3x a 4x","HIIT intervalado + LISS (pode incluir cardio entre os treinos)","Aumenta o gasto calórico sem catabolismo (o HIIT preserva músculo)","Iniciantes: 20' a 25' (HIIT ou LISS)\nIntermediários: 25' a 30' (HIIT e LISS alternados)\nAvançados: 30' a 40' (HIIT + LISS combinados)","45' a 65'"]],
+ ["(5) Recomposição corporal",["Mistura estímulos de tensão e volume, com cardio moderado; mantém o glicogênio muscular e o gasto calórico alto. Estratégia ideal para quem tem controle alimentar.","Ganho de massa e queima de gordura ao mesmo tempo","Mista","Resistência anaeróbia / aeróbia","Mista (aeróbia / glicolítica)","Tipo IIa + I (mista)","Iniciantes: 4 a 6\nIntermediários: 4\nAvançados: 3 a 4","Iniciante: bi-sets (2 exercícios do mesmo grupamento); cadência 2-0-2\nIntermediário: drop-set progressivo (carga + reps); cluster metabólico (30 s de trabalho / 15 s de pausa)\nAvançado: contrast loading (85% de 1RM + 30% de 1RM); iso-dinâmico (3 s de isometria + reps explosivas)","4 a 5","6 a 12","12 a 16","100 a 160","60\" a 90\"","70 a 80%","3x","2x HIIT / 1x LISS leve","Equilibrar a síntese proteica e a lipólise (HIIT moderado + LISS)","Iniciantes: 20' de fartlek ou HIIT moderado\nIntermediários: 25' de HIIT \"em escada\"\nAvançados: 30' de HIIT + LISS em dias alternados","60' a 70'"]],
+ ["(6) Choque final / Performance",["Finaliza com grande estímulo metabólico e desafios; aumenta o VO2máx; melhora a capacidade de trabalho e a definição.","Gasto máximo de energia; finalização com intensidade","Minimizada (foco em endurance e vascularização)","Potência lática máxima","Glicolítica extrema + aeróbia","Tipo IIb + IIa (rápida fatigável)","Iniciantes: 2 a 3\nIntermediários: 2\nAvançados: 1 a 2","Iniciante: circuitos com estações de 30 s; cadência autosselecionada\nIntermediário: AMRAP (15 min, máximo de reps); giant sets (3 ou mais exercícios)\nAvançado: escada de 10 exercícios sem pausa; 30-60-90 (segundos de intensidade crescente)","3 a 4","10 a 15","12 a 14","140 a 180","Mínimo possível, ou em bloco","50 a 65% (cargas menores por ser metabólica, mas com alta densidade)","4x: 2x treino misto + 2x cardio","Circuitos metabólicos + HIIT combinados com pesos; AMRAP cíclico com corrida curta; circuitos full-body de alta densidade","Maximizar o EPOC e a definição (circuitos metabólicos + HIIT intenso)","Iniciantes: 15' a 20' de circuitos metabólicos\nIntermediários: 20' a 25' de circuitos + HIIT\nAvançados: 25' a 30' de treinos mistos + sprints","50' a 60'"]],
+ ["(7) Deload / Tapering (recuperação ativa)",["Reduz a fadiga acumulada, permite a supercompensação e mantém um estímulo mínimo para evitar overtraining. Ideal antes de começar um novo ciclo com cargas altas. Inserir a cada 8 a 12 semanas, conforme a resposta; avançados, a cada 6 a 8 semanas.","Redução de volume e intensidade para recuperação neural e muscular","Nenhuma (manutenção)","Recuperação","Aeróbia","Tipo I (lenta)","Iniciantes: 1 a 2\nIntermediários: 1 a 2\nAvançados: 1 a 2","Para todos os níveis: séries regressivas (50% do volume normal); cadência 2-2-2; sem técnicas avançadas","2 a 3","8 a 12","6 a 10","80 a 120","60\" a 90\"","40 a 50%","2x","LISS (evitar sprints ou HIIT)","Recuperação ativa (LISS leve para circulação, sem interferir no deload)","Iniciantes: 15' de LISS leve\nIntermediários: 15' a 20' de LISS moderado\nAvançados: LISS moderado","40' a 50'"]]];
+var OBJ=[["Emagrecimento (foco em queima de gordura)","Fase 1 → Fase 4 → Fase 6 → Fase 7","Fase 1 (Base/RML): 4 semanas\nFase 4 (Definição/Metabólica): 6 semanas\nFase 6 (Choque final): 4 semanas\nFase 7 (Deload): 1 semana\nTotal: 15 semanas","Cardio priorizado: HIIT + LISS (4 a 5x por semana nas fases 4 e 6)"],
+ ["Hipertrofia (ganho de massa muscular)","Fase 1 → Fase 2 → Fase 3 → Fase 7","Fase 1 (Base/RML): 3 semanas\nFase 2 (Hipertrofia clássica): 8 semanas\nFase 3 (Força-hipertrofia): 5 semanas\nFase 7 (Deload): 1 semana\nTotal: 17 semanas","Cardio controlado: HIIT curto (2x por semana) ou LISS leve"],
+ ["Enrijecimento (tonificação + resistência)","Fase 1 → Fase 5 → Fase 4 → Fase 7","Fase 1 (Base/RML): 4 semanas\nFase 5 (Recomposição): 6 semanas\nFase 4 (Definição): 4 semanas\nFase 7 (Deload): 1 semana\nTotal: 15 semanas","Cardio moderado: HIIT + LISS (3x por semana)"],
+ ["Emagrecimento + hipertrofia (recomposição corporal)","Fase 1 → Fase 5 → Fase 2 → Fase 7","Fase 1 (Base/RML): 3 semanas\nFase 5 (Recomposição): 6 semanas\nFase 2 (Hipertrofia): 6 semanas\nFase 7 (Deload): 1 semana\nTotal: 16 semanas","Cardio balanceado: HIIT (2x por semana) + LISS (2x por semana)"],
+ ["Definição (perda de gordura + preservação muscular)","Fase 1 → Fase 3 → Fase 4 → Fase 6 → Fase 7","Fase 3 (Força-hipertrofia): 4 semanas\nFase 4 (Definição): 6 semanas\nFase 6 (Choque final): 3 semanas\nFase 7 (Deload): 1 semana\nTotal: 17 semanas","Cardio estratégico: HIIT (3x por semana) + LISS"]];
+function drawEstr(){ var M=$("#main"); var kv=function(k,v){ return v?'<div class="kv"><span>'+esc(k)+'</span><div>'+esc(v)+'</div></div>':''; };
+  var h='<div class="card"><h2>Estrutura de treinos</h2><p class="d">Musculação · separada dos testes de CrossFit. Só consulta.</p></div><div class="card"><h3 style="margin-top:0">Fases</h3>'+
+   EST.map(function(f){ return '<details class="ph"><summary>'+esc(f[0])+'</summary><div class="in">'+f[1].map(function(v,i){return kv(EST_H[i],v)}).join("")+'</div></details>'; }).join("")+'</div>';
+  h+='<div class="card"><h3 style="margin-top:0">Caminho por objetivo</h3>'+OBJ.map(function(o){ return '<details class="ph"><summary>'+esc(o[0])+'</summary><div class="in">'+kv("Sequência",o[1])+kv("Duração",o[2])+kv("Cardio",o[3])+'</div></details>'; }).join("")+
+   '<div class="note" style="text-align:left">• Deload: sempre depois de fases intensas (ex.: depois das fases 3, 4 ou 6) ou a cada 8 a 12 semanas.<br>• Adaptação: iniciantes podem estender as fases 1 e 2 (+1 a 2 semanas). Avançados podem encurtar as fases metabólicas (ex.: fase 4 em 4 semanas).<br>• Periodização: para resultados contínuos, repetir os ciclos ajustando cargas e exercícios.</div></div>';
+  h+='<div class="card"><h3 style="margin-top:0">Protocolos</h3>'+[["Cadência excêntrica prolongada",[["Objetivo principal","Maximizar o dano muscular e a hipertrofia pelo controle da fase negativa; melhorar a conexão mente-músculo e a técnica de execução"],["Fases e duração","F1 (Base): 4 a 6 semanas\nF4 (Definição): 3 a 4 semanas\nF7 (Deload): 1 a 2 semanas"],["Quando usar","Exercícios isolados, períodos de adaptação muscular, quando se busca mais tempo sob tensão"],["Séries","4"],["Repetições","8 a 10"],["Exemplo","4 × 8-10 Leg 45° (4\" excêntrica, 1\" isometria, 1\" concêntrica)"],["Descanso","90\""],["% de 1RM","60% a 70%"],["Exercícios por grupamento na sessão","1 a 2"],["Frequência do grupamento na semana","2x"]]],
+   ["Cadência com pausa",[["Objetivo principal","Aumentar a força em pontos específicos do movimento; melhorar a eficiência neural e o recrutamento de fibras"],["Fases e duração","F3 (Força): 4 a 5 semanas\nF5 (Recomposição): 3 a 4 semanas\nF6 (Choque): 2 semanas"],["Quando usar","Exercícios compostos (agachamento, supino), para superar pontos de estagnação, quando se busca ganho de força máxima"],["Séries","3 a 4"],["Repetições","4 a 6"],["Exemplo","3 a 4 × 4-6 Supino reto (2\" excêntrica, 2\" isometria, 1\" concêntrica)"],["Descanso","90\""],["% de 1RM","75% a 85%"],["Exercícios por grupamento na sessão","1"]]]].map(function(p){ return '<details class="ph"><summary>'+p[0]+'</summary><div class="in">'+p[1].map(function(x){return kv(x[0],x[1])}).join("")+'</div></details>'; }).join("")+'</div>';
+  h+='<div class="card"><h3 style="margin-top:0">Mobilidade</h3>'+kv("Quantos exercícios por sessão","4 a 6 exercícios por sessão bastam para bons resultados sem sobrecarregar.\nCada exercício pode durar 1 a 2 minutos, totalizando 15 a 20 minutos de sessão.")+
+   kv("Dinâmica","Quando: antes do treino ou como treino específico de mobilidade.\nBenefícios: ativa músculos, melhora a amplitude com controle, aquece as articulações.")+kv("Estática","Quando: pós-treino ou em sessões isoladas.\nBenefícios: aumenta a flexibilidade passiva; útil para desbloquear amplitudes.")+kv("Combinadas","Quando: sessões de mobilidade específicas ou protocolos semanais.\nBenefícios: ganho de controle e de amplitude ativa e passiva.")+
+   kv("Recomendado","Combinar as duas, em dias alternados ou na mesma sessão: comece com mobilidade dinâmica e termine com 1 a 2 alongamentos estáticos mantidos por 30 a 60 segundos.")+
+   kv("Tempo em cada protocolo","Desbloqueio articular (mobilidade passiva): 3 a 4 semanas com ênfase em alongamentos estáticos e PNF.\nControle motor e amplitude ativa: 4 a 8 semanas de trabalho dinâmico + isométrico (CARs, FRC etc.).\nManutenção após o ganho: 2 a 3 sessões por semana, com 3 a 4 exercícios dinâmicos.")+
+   kv("Frequência semanal","Ganhar mobilidade: 4 a 5x por semana (foco na consistência).\nManutenção: 2 a 3x por semana.")+'</div>';
+  M.innerHTML=h; M.oninput=M.onclick=null; }
+
+/* ---------- início ---------- */
+function start(data){ S=data; if(!S||!S.v) S=novo(); ["lab","forca","ctrl"].forEach(function(k){ S[k]=S[k]||{sel:null,lista:[]}; S[k].lista=S[k].lista||[]; }); S.remo=S.remo||[]; S.prog=S.prog||progPadrao();
+  if(!S.lab.lista.length) S.lab.lista.push(labVazio("Aluno 1"));
+  $("#gate").hidden=true; $("#app").hidden=false; drawTabs(); draw(); }
+try{ firebase.initializeApp(window.RP_FIREBASE); }catch(e){}
+var auth=firebase.auth(), fs=firebase.firestore();
+auth.onAuthStateChanged(function(u){
+  if(!u||u.uid!==OWNER){ location.replace("index.html"); return; }
+  DOC=fs.doc("data/users/"+u.uid+"/coach/testes");
+  var cache=null; try{ cache=JSON.parse(localStorage.getItem(LS)||"null"); }catch(e){}
+  DOC.get().then(function(s){ var d=null; if(s.exists){ try{ d=JSON.parse(s.data().json); }catch(e){} } start(d||cache); $("#save").textContent="Salvo ✓"; })
+    .catch(function(){ start(cache); $("#save").textContent="Sem internet: usando o aparelho"; });
+});
+})();
+</script>
+</body>
+</html>
