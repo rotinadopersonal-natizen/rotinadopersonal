@@ -171,7 +171,7 @@ function salvar(){ editou=true; try{ localStorage.setItem(LS,JSON.stringify(S));
   tSave=setTimeout(function(){ if(!DOC) return; DOC.set({json:JSON.stringify(S),em:Date.now()}).then(function(){ $("#save").textContent="Salvo ✓"; }).catch(function(){ $("#save").textContent="Sem internet: salvo no aparelho"; }); },1000); }
 
 /* ---------- abas ---------- */
-var TABS=[["remo","Remo: vVo2 e Limiares"],["lab","Testes The Lab"],["forca","Força e Potência"],["ctrl","Controle Semanal"],["prog","Programação Semanal"],["estr","Estrutura de treinos"]];
+var TABS=[["remo","Remo: vVo2 e Limiares"],["lab","Semanas de teste"],["forca","Força e Potência"],["ctrl","Controle Semanal"],["prog","Programação Semanal"],["estr","Estrutura de treinos"]];
 function drawTabs(){ $("#tabs").innerHTML=TABS.map(function(t,i){ return '<button class="tab'+(t[0]==="estr"?" sep":"")+'" role="tab" type="button" data-t="'+t[0]+'" aria-selected="'+(S.tab===t[0])+'">'+t[1]+'</button>'; }).join("");
   $("#tabs").onclick=function(e){ var b=e.target.closest(".tab"); if(!b) return; S.tab=b.dataset.t; salvar(); drawTabs(); draw(); window.scrollTo(0,0); }; }
 function draw(){ var M0=$("#main"); M0.oninput=M0.onchange=M0.onclick=null; var f={remo:drawRemo,lab:drawLab,forca:drawForca,ctrl:drawCtrl,prog:drawProg,estr:drawEstr}[S.tab]||drawRemo; f(); }
@@ -252,7 +252,7 @@ function nivel(v,thr,menor,peso){ if(v==null||!thr) return -1; var t=thr.map(fun
 function idade(n){ if(!n) return ""; var d=new Date(n+"T12:00:00"); if(isNaN(d)) return ""; var h=new Date(), a=h.getFullYear()-d.getFullYear(); if(h.getMonth()<d.getMonth()||(h.getMonth()===d.getMonth()&&h.getDate()<d.getDate())) a--; return a; }
 var labSub="cad";
 function drawLab(){ var B=S.lab, M=$("#main"); var sel=seletor(B,B.lista,"sel","aluno",labVazio,drawLab), a=sel.cur;
-  var h='<div class="card"><h2>Testes The Lab Performance</h2><p class="d">Cadastre o aluno, lance os testes nas semanas e veja os resultados.</p>'+sel.html+'</div>';
+  var h='<div class="card"><h2>Semanas de teste</h2><p class="d">Cadastre o aluno, lance os testes nas semanas e veja os resultados.</p>'+sel.html+'</div>';
   if(!a){ M.innerHTML=h+'<div class="note">Toque em "+ Novo aluno" para começar.</div>'; return; }
   h+='<div class="chips" style="margin:0 0 12px">'+[["cad","Cadastro"],["s1","Semana 1"],["s2","Semana 2"],["res","Resultados"]].map(function(x){return '<button class="chip" type="button" data-sub="'+x[0]+'" aria-pressed="'+(labSub===x[0])+'">'+x[1]+'</button>'}).join("")+'</div>';
   if(labSub==="cad"){ var c=a.cad;
