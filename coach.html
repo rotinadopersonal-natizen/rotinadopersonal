@@ -411,7 +411,7 @@ var tAuth=setTimeout(function(){ if(started||authOk) return; var c=null; try{ c=
   setTimeout(function(){ if(!authOk) $("#save").textContent="Login não respondeu · salvando só no aparelho (etapa "+window.__cp+")"; },20000); },5000);
 auth.onAuthStateChanged(function(u){ window.__cp="3"+(u?(u.uid===OWNER?"d":"o"):"n"); clearTimeout(tAuth);
   if(!u||u.uid!==OWNER){ location.replace("index.html"); return; } authOk=true;
-  DOC=fs.doc("data/users/"+u.uid+"/coach/testes");
+  DOC=fs.doc("data/users/"+u.uid+"/coach") /* endereço de documento precisa ter número par de partes */;
   var cache=null; try{ cache=JSON.parse(localStorage.getItem(LS)||"null"); }catch(e){}
   /* não espera a nuvem mais de 4 s: abre com o que tem no aparelho e atualiza quando a nuvem responder */
   window.__cp+="4"; var tCloud=setTimeout(function(){ abrir(cache,"Buscando na nuvem…"); if(started) $("#save").textContent="Buscando na nuvem…"; },4000);
