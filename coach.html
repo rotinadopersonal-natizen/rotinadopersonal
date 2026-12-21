@@ -110,6 +110,11 @@ td.n input{text-align:left;min-width:92px;width:104px}
 </div>
 <div class="modal" id="modal" hidden><div class="box"><p id="mTxt"></p><input id="mIn" hidden><div class="btns"><button class="btn" id="mNo" type="button">Cancelar</button><button class="btn pri" id="mOk" type="button">Confirmar</button></div></div></div>
 
+<script>/* vigia: se em 12 s ainda estiver em "Abrindo…", mostra o motivo (antes dos outros arquivos, para funcionar mesmo se algum travar) */
+setTimeout(function(){ var g=document.getElementById("gate"); if(!g||g.hidden||g.textContent.indexOf("Abrindo")<0) return;
+  var fb=window.firebase, q=[!window.RP_FIREBASE&&"configuração", !fb&&"sistema de login", fb&&!fb.auth&&"login", fb&&!fb.firestore&&"banco de dados"].filter(Boolean);
+  g.innerHTML="A página está demorando para abrir."+(q.length?"<br>Não carregou: "+q.join(", ")+".":"<br>O login não respondeu.")+"<br>Me mande um print desta tela.<div class=\"btns\"><button class=\"btn pri\" type=\"button\" onclick=\"location.replace(\'coach.html?v=\'+Date.now())\">Tentar de novo</button><a class=\"btn\" href=\"index.html\" style=\"text-decoration:none\">Voltar à Rotina</a></div>"; },12000);
+</script>
 <script src="config.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -391,7 +396,7 @@ function drawEstr(){ var M=$("#main"); var kv=function(k,v){ return v?'<div clas
 function start(data){ S=data; if(!S||!S.v) S=novo(); ["lab","forca","ctrl"].forEach(function(k){ S[k]=S[k]||{sel:null,lista:[]}; S[k].lista=S[k].lista||[]; }); S.remo=S.remo||[]; S.prog=S.prog||progPadrao();
   if(!S.lab.lista.length) S.lab.lista.push(labVazio("Aluno 1"));
   $("#gate").hidden=true; $("#app").hidden=false; drawTabs(); draw(); }
-function falha(msg){ var g=$("#gate"); g.hidden=false; $("#app").hidden=true; g.innerHTML=msg+'<div class="btns"><button class="btn pri" type="button" onclick="location.reload()">Tentar de novo</button><a class="btn" href="index.html" style="text-decoration:none">Voltar à Rotina</a></div>'; }
+function falha(msg){ var g=$("#gate"); g.hidden=false; $("#app").hidden=true; g.innerHTML=msg+'<div class="btns"><button class="btn pri" type="button" onclick="location.replace(\'coach.html?v=\'+Date.now())">Tentar de novo</button><a class="btn" href="index.html" style="text-decoration:none">Voltar à Rotina</a></div>'; }
 window.addEventListener("error",function(e){ if(!S) falha("Não consegui abrir a página ("+esc(e.message||"erro")+").<br>Me mande um print desta tela."); });
 var started=false, editou=false;
 function abrir(d,msg){ if(started) return; started=true; try{ start(d); }catch(e){ falha("Não consegui abrir a página ("+esc(e.message||"erro")+").<br>Me mande um print desta tela."); return; } if(msg) $("#save").textContent=msg; }
