@@ -161,7 +161,7 @@ function labVazio(nome){ return {id:uid(),nome:nome,cad:{},s1:{},s2:{},man:{}}; 
 function forcaExemplo(){ return {id:uid(),nome:"Exemplo (planilha)",peso:"65",sexo:"Masculino",idade:"30",rm:{bs:"135",fs:"130",dl:"160",pc:"125",ps:"80",thr:"100",scj:"110",ss:"90",sc:"110",cgbp:"90",sdb:"",wpu:"38",sp:"62"},sp:{r1000:"4:35",r2000:"7:20",r3000:"17:00",r5000:"26:32",b30:"15",b10:"45",b30m:"155"}}; }
 function novo(){ return {v:1,remo:[{id:uid(),nome:"Mailson",t:"8:30"}],lab:{sel:null,lista:[]},forca:{sel:null,lista:[forcaExemplo()]},ctrl:{sel:null,lista:[semanaExemplo()]},prog:progPadrao(),tab:"remo"}; }
 var S=null, DOC=null, tSave=null;
-function salvar(){ try{ localStorage.setItem(LS,JSON.stringify(S)); }catch(e){} $("#save").textContent="Salvando…"; clearTimeout(tSave);
+function salvar(){ editou=true; try{ localStorage.setItem(LS,JSON.stringify(S)); }catch(e){} $("#save").textContent="Salvando…"; clearTimeout(tSave);
   tSave=setTimeout(function(){ if(!DOC) return; DOC.set({json:JSON.stringify(S),em:Date.now()}).then(function(){ $("#save").textContent="Salvo ✓"; }).catch(function(){ $("#save").textContent="Sem internet: salvo no aparelho"; }); },1000); }
 
 /* ---------- abas ---------- */
@@ -391,14 +391,25 @@ function drawEstr(){ var M=$("#main"); var kv=function(k,v){ return v?'<div clas
 function start(data){ S=data; if(!S||!S.v) S=novo(); ["lab","forca","ctrl"].forEach(function(k){ S[k]=S[k]||{sel:null,lista:[]}; S[k].lista=S[k].lista||[]; }); S.remo=S.remo||[]; S.prog=S.prog||progPadrao();
   if(!S.lab.lista.length) S.lab.lista.push(labVazio("Aluno 1"));
   $("#gate").hidden=true; $("#app").hidden=false; drawTabs(); draw(); }
+function falha(msg){ var g=$("#gate"); g.hidden=false; $("#app").hidden=true; g.innerHTML=msg+'<div class="btns"><button class="btn pri" type="button" onclick="location.reload()">Tentar de novo</button><a class="btn" href="index.html" style="text-decoration:none">Voltar à Rotina</a></div>'; }
+window.addEventListener("error",function(e){ if(!S) falha("Não consegui abrir a página ("+esc(e.message||"erro")+").<br>Me mande um print desta tela."); });
+var started=false, editou=false;
+function abrir(d,msg){ if(started) return; started=true; try{ start(d); }catch(e){ falha("Não consegui abrir a página ("+esc(e.message||"erro")+").<br>Me mande um print desta tela."); return; } if(msg) $("#save").textContent=msg; }
 try{ firebase.initializeApp(window.RP_FIREBASE); }catch(e){}
-var auth=firebase.auth(), fs=firebase.firestore();
-auth.onAuthStateChanged(function(u){
+var auth, fs;
+try{ auth=firebase.auth(); fs=firebase.firestore(); try{ fs.enablePersistence({synchronizeTabs:true}).catch(function(){}); }catch(_){} }
+catch(e){ falha("Não consegui carregar o sistema. Confira a internet e tente de novo."); return; }
+var tAuth=setTimeout(function(){ if(!started) falha("Não encontrei o seu login.<br>Entre na Rotina do Personal e toque de novo em Testes Coach."); },10000);
+auth.onAuthStateChanged(function(u){ clearTimeout(tAuth);
   if(!u||u.uid!==OWNER){ location.replace("index.html"); return; }
   DOC=fs.doc("data/users/"+u.uid+"/coach/testes");
   var cache=null; try{ cache=JSON.parse(localStorage.getItem(LS)||"null"); }catch(e){}
-  DOC.get().then(function(s){ var d=null; if(s.exists){ try{ d=JSON.parse(s.data().json); }catch(e){} } start(d||cache); $("#save").textContent="Salvo ✓"; })
-    .catch(function(){ start(cache); $("#save").textContent="Sem internet: usando o aparelho"; });
+  /* não espera a nuvem mais de 4 s: abre com o que tem no aparelho e atualiza quando a nuvem responder */
+  var tCloud=setTimeout(function(){ abrir(cache,"Buscando na nuvem…"); },4000);
+  DOC.get().then(function(s){ clearTimeout(tCloud); var d=null; if(s.exists){ try{ d=JSON.parse(s.data().json); }catch(e){} }
+      if(!started){ abrir(d||cache,"Salvo ✓"); return; }
+      if(d&&!editou){ var tab=S.tab; S=d; S.tab=tab; drawTabs(); draw(); } $("#save").textContent="Salvo ✓"; })
+    .catch(function(e){ clearTimeout(tCloud); abrir(cache,"Sem internet: usando o aparelho"); if(started&&e&&e.code==="permission-denied") $("#save").textContent="Sem permissão na nuvem"; });
 });
 })();
 </script>
