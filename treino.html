@@ -121,7 +121,7 @@ li.nv{grid-template-columns:1fr!important}.st2{display:flex;flex-wrap:wrap;gap:4
     cores(D.cores); document.title="Treinos de "+(D.aluno||"");
     var cs=D.cards||[], dt=D.at? new Date(D.at) : null;
     var W=semana(); if(!SEL||!cs[SEL.k]||(SEL.n>=0&&W[SEL.n].k<0)){ var hh=W.filter(function(x){ return x.hj; })[0]; SEL= hh.k>=0? {n:hh.n,k:hh.k} : {n:-1,k:0}; } else if(SEL.n>=0) SEL.k=W[SEL.n].k;
-    var ord=cs.map(function(c,i){ return i; }); if(cs[SEL.k]) ord=[SEL.k].concat(ord.filter(function(i){ return i!==SEL.k; }));
+    var ord=cs.map(function(c,i){ return i; }); if(cs[SEL.k]) ord=[SEL.k].concat(ord.filter(function(i){ return i!==SEL.k&&!W.some(function(x){ return x.k===i; }); })); /* os outros dias já estão na semana; embaixo só treino sem dia */
     app.innerHTML='<header class="hd"><h1>Treinos de '+esc(D.aluno||"")+'</h1><p>'+esc(D.prof_nome||"")+'</p></header>'+
       (cs.length? ord.map(function(i){ var c=cs[i], sl=i===SEL.k, op= OPEN[i]!=null? OPEN[i] : sl;
         return '<article class="c'+(op?"":" shut")+(sl?" sl":"")+'">'+(sl?semH(W):"")+'<button class="tg" data-tg="'+i+'" aria-expanded="'+op+'">'+(sl?"":'<span class="ltr">'+esc(c.ltr||(c.dia||"•").slice(0,3))+'</span>')+'<span class="tt"><b>'+esc(sl?titulo(c):c.t)+'</b><small>'+(function(){ var n=c.ex.filter(function(e){ return feOk(c,e); }).length; return n?'<span class="fn">✓ '+n+' de '+c.ex.length+' feitos</span> · ':""; })()+c.ex.length+' exercício'+(c.ex.length===1?"":"s")+(c.dia&&c.ltr&&!sl?' · '+esc(c.dia):"")+(/^\d{4}-\d\d-\d\d$/.test(c.ant||"")?' · comparado com '+c.ant.slice(8)+'/'+c.ant.slice(5,7):"")+'</small></span><span class="chev">'+(op?"▾":"▸")+'</span></button>'+
