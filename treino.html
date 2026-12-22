@@ -50,6 +50,7 @@ li:last-child{border-bottom:0}
 .lv button{all:unset;cursor:pointer;font-weight:700;font-size:14px;padding:8px 14px;border-radius:999px;background:var(--accent-fg);color:var(--accent)}
 .pop .yn{display:flex;gap:12px}.pop .yn button{min-width:120px;font-size:17px;padding:14px 22px}.pop .yn .ys{background:#1f9d55;color:#fff}.pop .yn .no{background:#d33;color:#fff}
 .pop .msgb{font-size:18px;font-weight:700;text-align:center}
+.aa{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch}.aa>div{display:grid;gap:1px;align-content:start}.aa small{font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}.aa .an{background:var(--sunk);border-radius:8px;padding:4px 8px;color:var(--muted)}.aa .an .ln{font-size:13px}.aa .at{padding:4px 0}.aa .at .ln{font-size:18px;font-weight:700}
 li.nv{grid-template-columns:1fr!important}.st2{display:flex;flex-wrap:wrap;gap:4px}.st2 i{font-style:normal;font-size:12.5px;font-weight:800;border-radius:999px;padding:2px 8px;white-space:nowrap}.st2 .up{background:#DFF3E4;color:#146C2E}.st2 .dn{background:#FBE1DF;color:#A61B12}.st2 .eq{background:#FBF0C9;color:#6B5200}.st2 .nw{background:#E2ECFB;color:#1B4F9C}
 @media (max-width:420px){li{grid-template-columns:76px 1fr;gap:10px}.md{width:76px}}
 </style>
@@ -71,6 +72,8 @@ li.nv{grid-template-columns:1fr!important}.st2{display:flex;flex-wrap:wrap;gap:4
     var y=yt(u); if(y) return '<img src="https://i.ytimg.com/vi/'+y+'/mqdefault.jpg" alt=""><span class="play">▶</span>';
     if(isVid(u)) return '<video src="'+esc(u)+'" autoplay loop muted playsinline preload="metadata"></video>';
     return '<img src="'+esc(u)+'" alt="">'; }
+  function lns(L){ return (L||[]).map(function(l){ return '<span class="ln">'+esc(l)+'</span>'; }).join(""); }
+  function antAt(e){ return e.p&&e.p.length? '<div class="aa"><div class="an"><small>Anterior</small>'+lns(e.p)+'</div><div class="at"><small>Atual</small>'+lns(e.lines)+'</div></div>' : lns(e.lines); }
   function temV(e){ return !!e.u&&!/\/videos\/anim\//.test(e.u); }
   function setas(L){ return L&&L.length? '<span class="st2">'+L.map(function(x){ return '<i class="'+(/^(up|dn|eq|nw)$/.test(x.d)?x.d:"eq")+'">'+esc(x.t)+'</i>'; }).join("")+'</span>' : ""; }
   function big(u){ var y=yt(u);
@@ -88,7 +91,7 @@ li.nv{grid-template-columns:1fr!important}.st2{display:flex;flex-wrap:wrap;gap:4
     app.innerHTML='<header class="hd"><h1>Treinos de '+esc(D.aluno||"")+'</h1><p>'+esc(D.prof_nome||"")+'</p></header>'+
       (cs.length? cs.map(function(c,i){ var op= OPEN[i]!=null? OPEN[i] : i===0;
         return '<article class="c'+(op?"":" shut")+'"><button class="tg" data-tg="'+i+'" aria-expanded="'+op+'"><span class="ltr">'+esc(c.ltr||(c.dia||"•").slice(0,3))+'</span><span class="tt"><b>'+esc(c.t)+'</b><small>'+c.ex.length+' exercício'+(c.ex.length===1?"":"s")+(c.dia&&c.ltr?' · '+esc(c.dia):"")+(/^\d{4}-\d\d-\d\d$/.test(c.ant||"")?' · comparado com '+c.ant.slice(8)+'/'+c.ant.slice(5,7):"")+'</small></span><span class="chev">'+(op?"▾":"▸")+'</span></button>'+
-          '<div class="bd"><ol>'+c.ex.map(function(e,j){ return '<li'+(temV(e)?'><button class="md" data-pl="'+i+'|'+j+'" aria-label="Ver o vídeo de '+esc(e.n)+'">'+thumb(e)+'</button>':' class="nv">')+'<div class="xb"><b>'+esc(e.n)+'</b>'+(e.tec?'<span class="tec">'+esc(e.tec)+'</span>':"")+(e.lines||[]).map(function(l){ return '<span class="ln">'+esc(l)+'</span>'; }).join("")+setas(e.st)+(e.cj?'<span class="cj">🔗 junto com o próximo</span>':"")+(e.o||e.a?'<div class="nt">'+(e.o?'<button class="nb" data-ob="'+i+'|'+j+'">📝 Ler orientação</button>':"")+(e.a?'<button class="nb" data-au="'+i+'|'+j+'">🎧 Ouvir orientação ('+ms(e.a.s)+')</button>':"")+'</div>':"")+'</div></li>'; }).join("")+'</ol>'+
+          '<div class="bd"><ol>'+c.ex.map(function(e,j){ return '<li'+(temV(e)?'><button class="md" data-pl="'+i+'|'+j+'" aria-label="Ver o vídeo de '+esc(e.n)+'">'+thumb(e)+'</button>':' class="nv">')+'<div class="xb"><b>'+esc(e.n)+'</b>'+(e.tec?'<span class="tec">'+esc(e.tec)+'</span>':"")+antAt(e)+setas(e.st)+(e.cj?'<span class="cj">🔗 junto com o próximo</span>':"")+(e.o||e.a?'<div class="nt">'+(e.o?'<button class="nb" data-ob="'+i+'|'+j+'">📝 Ler orientação</button>':"")+(e.a?'<button class="nb" data-au="'+i+'|'+j+'">🎧 Ouvir orientação ('+ms(e.a.s)+')</button>':"")+'</div>':"")+'</div></li>'; }).join("")+'</ol>'+
           (c.cardio||c.wod?'<div class="car">'+(c.cardio?'<span>❤️ '+esc(c.cardio)+'</span>':"")+(c.wod?'<span>🔥 '+esc(c.wod)+'</span>':"")+'</div>':"")+
           (c.obs?'<div class="obs">📝 '+esc(c.obs)+'</div>':"")+'</div></article>'; }).join("") : '<p class="msg">Ainda não tem treino aqui.</p>')+
       '<p class="ft">'+(dt?'Atualizado em '+dt.toLocaleDateString("pt-BR")+' · ':"")+'Bom treino! 💪</p>';
