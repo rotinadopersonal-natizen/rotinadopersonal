@@ -4,5 +4,7 @@ compatibility_date = "2026-11-01"
 workers_dev = true
 
 [vars]
-WHATSAPP_PHONE_ID = "1734868366373672"
+WHATSAPP_PHONE_ID = "1472627135944169"
+# numero da TIM (+55 31 7314-1302), conta real "Rotina do Personal" (antes: numero de teste 1734868366373672)
+WHATSAPP_WABA_ID = "2773682416417318"
 WEBHOOK_VERIFY = "rotina-robo-2026"

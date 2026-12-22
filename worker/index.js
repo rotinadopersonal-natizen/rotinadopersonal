@@ -83,13 +83,16 @@ export default {
           const pj = await (await fetch(G + w + "/phone_numbers?fields=id,display_phone_number,verified_name", { headers: { authorization: "Bearer " + tk } })).json();
           contas.push({ conta: w, numeros: pj.data || [], erro: pj.error && pj.error.message });
         }
+        let numeroInfo = null, assinatura = null;
+        try { numeroInfo = await (await fetch(G + env.WHATSAPP_PHONE_ID + "?fields=display_phone_number,verified_name,name_status,status,quality_rating,code_verification_status", { headers: { authorization: "Bearer " + tk } })).json(); } catch (e) {}
+        try { if (env.WHATSAPP_WABA_ID) assinatura = await (await fetch(G + env.WHATSAPP_WABA_ID + "/subscribed_apps", { headers: { authorization: "Bearer " + tk } })).json(); } catch (e) {}
         let ultimo = null;
         try {
           const { token, project } = await googleToken(env);
           const u = await (await fetch(`https://firestore.googleapis.com/v1/projects/${project}/databases/(default)/documents/whatsapp_robo/ultimo_status`, { headers: { authorization: "Bearer " + token } })).json();
           if (u.fields) ultimo = { em: u.fields.em.stringValue, status: JSON.parse(u.fields.json.stringValue) };
         } catch (e) {}
-        return json({ ok: !!dd.is_valid, ultimo_status: ultimo, validade: dd.expires_at === 0 ? "nunca vence" : dd.expires_at, permissoes: dd.scopes, app: dd.application, numero: env.WHATSAPP_PHONE_ID, contas, erro: d.error && d.error.message });
+        return json({ ok: !!dd.is_valid, ultimo_status: ultimo, validade: dd.expires_at === 0 ? "nunca vence" : dd.expires_at, permissoes: dd.scopes, app: dd.application, numero: env.WHATSAPP_PHONE_ID, numero_info: numeroInfo, webhooks_conta: assinatura, contas, erro: d.error && d.error.message });
       } catch (e) { return json({ ok: false, erro: String(e.message || e).slice(0, 200) }, 500); }
     }
     return json({ ok: true, robo: "rotina-whatsapp", versao: "teste-3" });
